@@ -1,0 +1,463 @@
+/* Membres Page Styles */
+
+/* Stats Cards */
+.stats-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.stats-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20px;
+    font-size: 24px;
+    color: white;
+}
+
+.stats-content {
+    flex: 1;
+}
+
+.stats-value {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--dark);
+}
+
+.stats-label {
+    color: var(--gray);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Member Cards */
+.member-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.member-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.member-header {
+    padding: 20px;
+    position: relative;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.member-avatar-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid white;
+    overflow: hidden;
+    margin: 0 auto 16px;
+}
+
+.member-avatar-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.member-actions {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.member-name {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.member-role {
+    text-align: center;
+    opacity: 0.9;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.member-body {
+    padding: 20px;
+    background: white;
+}
+
+.member-info {
+    margin-bottom: 20px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.info-item i {
+    width: 20px;
+    margin-right: 10px;
+    color: var(--primary);
+}
+
+.availability-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.availability-label {
+    font-size: 14px;
+    color: var(--gray);
+}
+
+.availability-value {
+    font-weight: 600;
+}
+
+.availability-bar {
+    height: 6px;
+    background: var(--gray-light);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.availability-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.workload-indicator {
+    margin-bottom: 20px;
+}
+
+.workload-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.workload-label {
+    font-size: 14px;
+    color: var(--gray);
+}
+
+.workload-value {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.workload-bar {
+    height: 6px;
+    background: var(--gray-light);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.workload-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.member-skills {
+    margin-bottom: 20px;
+}
+
+.skills-title {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 8px;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.skill-tag {
+    padding: 4px 10px;
+    background: var(--light);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--dark);
+}
+
+.member-projects {
+    border-top: 1px solid var(--gray-light);
+    padding-top: 16px;
+}
+
+.projects-title {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 8px;
+}
+
+.projects-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-tag {
+    padding: 4px 10px;
+    background: var(--primary);
+    color: white;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+/* Skills Distribution */
+.skill-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 16px;
+}
+
+.skill-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.skill-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    color: white;
+    font-size: 18px;
+}
+
+.skill-name {
+    font-weight: 600;
+    margin: 0;
+}
+
+.skill-count {
+    color: var(--gray);
+    font-size: 14px;
+}
+
+.skill-progress {
+    height: 8px;
+    background: var(--gray-light);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.skill-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Top Members */
+.top-members-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.top-member {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: var(--light);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.top-member:hover {
+    background: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.top-member-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 12px;
+}
+
+.top-member-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.top-member-info {
+    flex: 1;
+}
+
+.top-member-name {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.top-member-role {
+    font-size: 12px;
+    color: var(--gray);
+}
+
+.top-member-stats {
+    text-align: right;
+}
+
+.top-member-projects {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.top-member-workload {
+    font-size: 12px;
+    color: var(--gray);
+}
+
+/* Sidebar Stats */
+.stat-item {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    color: white;
+    font-size: 16px;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-label {
+    display: block;
+    font-size: 12px;
+    color: var(--gray);
+    margin-bottom: 2px;
+}
+
+.stat-value {
+    display: block;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* Skills Selector */
+.skills-selector .skill-tag {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 2px solid var(--gray-light);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.skills-selector .skill-tag:hover {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.skills-selector .form-check-input:checked + .skill-tag {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--primary);
+}
+
+/* Member Status Colors */
+.status-available {
+    color: var(--success);
+}
+
+.status-busy {
+    color: var(--warning);
+}
+
+.status-unavailable {
+    color: var(--danger);
+}
+
+/* Workload Colors */
+.workload-low { background: var(--success); }
+.workload-medium { background: var(--warning); }
+.workload-high { background: var(--danger); }
+.workload-critical { background: #8b5cf6; }
+
+/* Skill Colors */
+.skill-dev { background: #3b82f6; }
+.skill-design { background: #8b5cf6; }
+.skill-marketing { background: #ec4899; }
+.skill-gestion { background: #10b981; }
+.skill-test { background: #f59e0b; }
+.skill-support { background: #6366f1; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stats-icon {
+        margin-right: 0;
+        margin-bottom: 16px;
+    }
+    
+    .member-header {
+        text-align: center;
+    }
+    
+    .member-actions {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin-bottom: 16px;
+    }
+}

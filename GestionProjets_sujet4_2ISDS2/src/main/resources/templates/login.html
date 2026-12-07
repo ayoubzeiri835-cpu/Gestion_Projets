@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTask | Connexion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Styles CSS temporaires pour que tout fonctionne */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite linear;
+        }
+        
+        .circle:nth-child(1) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .circle:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+        
+        .circle:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+        
+        .circle:nth-child(4) {
+            width: 120px;
+            height: 120px;
+            top: 20%;
+            left: 70%;
+            animation-delay: 6s;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .auth-container {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-left {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px 0 0 20px;
+            height: 90vh;
+            backdrop-filter: blur(10px);
+        }
+        
+        .auth-right {
+            background: white;
+            border-radius: 0 20px 20px 0;
+            height: 90vh;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .logo-icon i {
+            color: white;
+            font-size: 24px;
+        }
+        
+        .brand-name {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .brand-name span {
+            color: #2575fc;
+        }
+        
+        .features-list {
+            margin-top: 40px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+        
+        .feature-item i {
+            color: #2575fc;
+            font-size: 24px;
+            margin-right: 15px;
+            margin-top: 5px;
+        }
+        
+        .feature-item h5 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .feature-item p {
+            color: #666;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-floating {
+            position: relative;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            z-index: 3;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #666;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+        
+        .divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .auth-footer {
+            border-top: 1px solid #eee;
+            margin-top: auto;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-danger {
+            background-color: #fee;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .auth-left, .auth-right {
+                border-radius: 20px;
+                height: auto;
+                margin: 10px;
+            }
+            
+            .auth-container {
+                padding: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 0;
+            }
+            
+            .auth-left, .auth-right {
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+    
+    <!-- Auth Container -->
+    <div class="auth-container">
+        <div class="row g-0" style="width: 100%; max-width: 1200px;">
+            <!-- Left Side - Brand & Features -->
+            <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between auth-left">
+                <div class="p-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="logo-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h1 class="brand-name">Pro<span>Task</span></h1>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-4">Gestion de projets intelligente</h2>
+                    <p class="lead mb-4">Collaboration, productivité et suivi en temps réel</p>
+                    
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <i class="fas fa-project-diagram"></i>
+                            <div>
+                                <h5>Gestion des projets</h5>
+                                <p>Créez et gérez tous vos projets au même endroit</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <h5>Équipes collaboratives</h5>
+                                <p>Travaillez efficacement avec vos collègues</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <div>
+                                <h5>Tableaux de bord</h5>
+                                <p>Suivez la progression en temps réel</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="auth-footer p-5">
+                    <p class="mb-0">© 2025 ProTask. Tous droits réservés.</p>
+                </div>
+            </div>
+            
+            <!-- Right Side - Forms -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center auth-right">
+                <div class="p-4 p-md-5 w-100" style="max-width: 500px;">
+                    <!-- Login Form -->
+                    <div id="loginForm" class="auth-form active">
+                        <div class="text-center mb-5">
+                            <h2 class="fw-bold">Bienvenue !</h2>
+                            <p class="text-muted">Connectez-vous à votre compte</p>
+                        </div>
+                        
+						<!-- Afficher les erreurs du modèle Spring -->
+						<div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+						    <strong>Erreur !</strong> <span th:text="${error}"></span>
+						    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+
+						<!-- Afficher les messages de succès -->
+						<div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+						    <strong>Succès !</strong> <span th:text="${message}"></span>
+						    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+                        
+                        <form id="login-form" method="POST" action="/login/traitement">
+                            <div class="form-floating mb-3">
+								<input type="email" class="form-control" id="login-email" name="email" 
+								       placeholder="nom@exemple.com" th:value="${email}" required>
+									    <label for="login-email"><i class="fas fa-envelope me-2"></i>Adresse email</label>
+                            </div>
+                            
+                            <div class="form-floating mb-3">
+                                <input type="password" class="form-control" id="login-password" name="password" 
+                                       placeholder="Mot de passe" required>
+                                <label for="login-password"><i class="fas fa-lock me-2"></i>Mot de passe</label>
+                                <button type="button" class="password-toggle" id="toggle-login-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="remember-me" name="remember-me">
+                                    <label class="form-check-label" for="remember-me">Se souvenir de moi</label>
+                                </div>
+                                <a href="#" class="text-decoration-none" id="forgot-password">Mot de passe oublié ?</a>
+                            </div>
+                            
+                            <!-- CSRF Token pour Spring Security -->
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                                <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                            </button>
+                            
+                           
+                            
+                           
+                        </form>
+                    </div>
+                    
+                  
+                    
+                    <!-- Forgot Password Form -->
+                    <div id="forgotForm" class="auth-form">
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold">Mot de passe oublié</h2>
+                            <p class="text-muted">Entrez votre email pour réinitialiser votre mot de passe</p>
+                        </div>
+                        
+                        <form id="forgot-form">
+                            <div class="form-floating mb-4">
+                                <input type="email" class="form-control" id="forgot-email" placeholder="nom@exemple.com" required>
+                                <label for="forgot-email"><i class="fas fa-envelope me-2"></i>Adresse email</label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                                <i class="fas fa-paper-plane me-2"></i>Envoyer le lien
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">
+                                    <a href="#" class="text-decoration-none fw-bold" id="show-login-from-forgot">
+                                        <i class="fas fa-arrow-left me-2"></i>Retour à la connexion
+                                    </a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="authToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="fas fa-bell text-primary me-2"></i>
+                <strong class="me-auto">ProTask</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // JavaScript pour la gestion des formulaires
+        document.addEventListener('DOMContentLoaded', function() {
+            // Références aux formulaires
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const forgotForm = document.getElementById('forgotForm');
+            
+            // Références aux liens
+            const showRegister = document.getElementById('show-register');
+            const showLogin = document.getElementById('show-login');
+            const forgotPassword = document.getElementById('forgot-password');
+            const showLoginFromForgot = document.getElementById('show-login-from-forgot');
+            
+            // Fonction pour afficher un formulaire
+            function showForm(formToShow) {
+                // Cacher tous les formulaires
+                [loginForm, registerForm, forgotForm].forEach(form => {
+                    form.classList.remove('active');
+                });
+                
+                // Afficher le formulaire demandé
+                formToShow.classList.add('active');
+            }
+            
+            // Événements pour changer de formulaire
+            showRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                showForm(registerForm);
+            });
+            
+            showLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                showForm(loginForm);
+            });
+            
+            forgotPassword.addEventListener('click', (e) => {
+                e.preventDefault();
+                showForm(forgotForm);
+            });
+            
+            showLoginFromForgot.addEventListener('click', (e) => {
+                e.preventDefault();
+                showForm(loginForm);
+            });
+            
+            // Gestion des mots de passe (toggle visibilité)
+            document.querySelectorAll('.password-toggle').forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('input');
+                    const icon = this.querySelector('i');
+                    
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            });
+            
+            // Validation du formulaire d'inscription côté client
+            const registerFormElement = document.getElementById('register-form');
+            if (registerFormElement) {
+                registerFormElement.addEventListener('submit', function(e) {
+                    const password = document.getElementById('password').value;
+                    const terms = document.getElementById('terms-agree').checked;
+                    
+                    if (!terms) {
+                        e.preventDefault();
+                        showToast('Veuillez accepter les conditions d\'utilisation');
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        e.preventDefault();
+                        showToast('Le mot de passe doit contenir au moins 6 caractères');
+                        return;
+                    }
+                });
+            }
+            
+            // Validation du formulaire de connexion côté client
+            const loginFormElement = document.getElementById('login-form');
+            if (loginFormElement) {
+                loginFormElement.addEventListener('submit', function(e) {
+                    const email = document.getElementById('login-email').value;
+                    const password = document.getElementById('login-password').value;
+                    
+                    if (!email || !password) {
+                        e.preventDefault();
+                        showToast('Veuillez remplir tous les champs');
+                        return;
+                    }
+                    
+                    if (!isValidEmail(email)) {
+                        e.preventDefault();
+                        showToast('Veuillez entrer une adresse email valide');
+                        return;
+                    }
+                });
+            }
+            
+            // Fonction pour valider l'email
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            // Fonction pour afficher les notifications toast
+            function showToast(message) {
+                const toastEl = document.getElementById('authToast');
+                const toastBody = document.getElementById('toastMessage');
+                
+                if (toastEl && toastBody) {
+                    toastBody.textContent = message;
+                    const toast = new bootstrap.Toast(toastEl);
+                    toast.show();
+                    
+                    // Fermer automatiquement après 3 secondes
+                    setTimeout(() => {
+                        toast.hide();
+                    }, 3000);
+                }
+            }
+            
+            // Vérifier s'il y a des erreurs d'URL
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error')) {
+                const errorType = urlParams.get('error');
+                let errorMessage = 'Erreur de connexion';
+                
+                if (errorType === 'role') {
+                    errorMessage = 'Rôle utilisateur non défini. Contactez l\'administrateur.';
+                }
+                
+                showToast(errorMessage);
+            }
+            
+            if (urlParams.has('logout')) {
+                showToast('Vous avez été déconnecté avec succès');
+            }
+            
+            // Gérer le "Se souvenir de moi"
+            const rememberMe = document.getElementById('remember-me');
+            const savedEmail = localStorage.getItem('rememberedEmail');
+            
+            if (rememberMe && savedEmail) {
+                const emailInput = document.getElementById('login-email');
+                if (emailInput) {
+                    emailInput.value = savedEmail;
+                    rememberMe.checked = true;
+                }
+            }
+            
+            if (rememberMe) {
+                rememberMe.addEventListener('change', function() {
+                    const emailInput = document.getElementById('login-email');
+                    if (emailInput) {
+                        if (this.checked && emailInput.value) {
+                            localStorage.setItem('rememberedEmail', emailInput.value);
+                        } else {
+                            localStorage.removeItem('rememberedEmail');
+                        }
+                    }
+                });
+            }
+            
+            // Fermer automatiquement les alertes après 5 secondes
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

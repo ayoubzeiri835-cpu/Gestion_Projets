@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTask | Projets</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <style>
+        /* CORRECTIONS URGENTES */
+        body {
+            padding-top: 70px !important;
+            overflow-x: hidden;
+        }
+        
+        .navbar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1030 !important;
+            background: white !important;
+        }
+        
+        #sidebar {
+            position: fixed !important;
+            top: 70px !important;
+            left: 0 !important;
+            width: 280px !important;
+            height: calc(100vh - 70px) !important;
+            background: white !important;
+            z-index: 1020 !important;
+        }
+        
+        @media (max-width: 992px) {
+            #sidebar {
+                transform: translateX(-100%) !important;
+            }
+            
+            #sidebar.show {
+                transform: translateX(0) !important;
+            }
+        }
+        
+        #mainContent {
+            margin-left: 280px !important;
+            padding-top: 0 !important;
+            min-height: calc(100vh - 70px) !important;
+        }
+        
+        @media (max-width: 992px) {
+            #mainContent {
+                margin-left: 0 !important;
+            }
+        }
+        
+        .modal {
+            display: none !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            z-index: 1060 !important;
+            width: 100% !important;
+            height: 100% !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            outline: 0 !important;
+            background-color: rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        .modal.show {
+            display: block !important;
+        }
+        
+        .modal-dialog {
+            position: relative !important;
+            margin: 1.75rem auto !important;
+            width: auto !important;
+            pointer-events: none !important;
+            max-width: 500px !important;
+        }
+        
+        .modal-dialog.modal-lg {
+            max-width: 800px !important;
+        }
+        
+        .modal-dialog.modal-xl {
+			max-width: 90vw !important;  /* 90% de la largeur de l'écran */
+			max-height: 90vh !important; /* 90% de la hauteur de l'écran */
+        }
+        
+        .modal-content {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            pointer-events: auto !important;
+            background-color: #fff !important;
+            border-radius: 0.5rem !important;
+            max-height: 90vh !important;
+            overflow: hidden !important;
+        }
+        
+        .modal-body {
+            position: relative !important;
+            flex: 1 1 auto !important;
+            padding: 1rem !important;
+            overflow-y: auto !important;
+            max-height: calc(90vh - 120px) !important;
+        }
+        
+        .modal-header {
+            flex-shrink: 0 !important;
+            padding: 1rem !important;
+            border-bottom: 1px solid #dee2e6 !important;
+        }
+        
+        .modal-footer {
+            flex-shrink: 0 !important;
+            padding: 1rem !important;
+            border-top: 1px solid #dee2e6 !important;
+        }
+        
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        body.modal-open {
+            overflow: hidden !important;
+            padding-right: 0 !important;
+        }
+        
+        .project-color-circle {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .project-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+		/* Snackbar styles */
+		.custom-snackbar {
+		    position: fixed;
+		    top: 20px;
+		    left: 50%;
+		    transform: translateX(-50%) translateY(-100px);
+		    min-width: 300px;
+		    padding: 16px 24px;
+		    border-radius: 8px;
+		    color: white;
+		    font-size: 16px;
+		    font-weight: 500;
+		    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		    z-index: 9999;
+		    display: flex;
+		    align-items: center;
+		    opacity: 0;
+		    transition: all 0.3s ease-in-out;
+		}
+
+		.custom-snackbar.show {
+		    opacity: 1;
+		    transform: translateX(-50%) translateY(0);
+		}
+
+		.snackbar-success {
+		    background: #10b981;
+		}
+
+		.snackbar-error {
+		    background: #ef4444;
+		}
+
+		.snackbar-warning {
+		    background: #f59e0b;
+		}
+
+		.snackbar-info {
+		    background: #3b82f6;
+		}
+
+		/* Personnalisation des boutons SweetAlert2 */
+		.swal2-confirm.btn-danger,
+		.swal2-cancel.btn-secondary {
+		    margin: 0 0.5rem !important;
+		}
+		/*Affectation manuelle*/
+
+		        #affectationManuelleModal {
+
+		    z-index: 1070 !important;
+
+		}
+
+		     #affectationManuelleModal .modal-dialog {
+
+		    max-width: 650px;
+
+		     
+
+		}
+
+
+
+		#affectationManuelleModal .list-group-item {
+
+		    cursor: pointer;
+
+		    transition: all 0.3s ease;
+
+		    border-left: 3px solid transparent;
+
+		    margin-bottom: 8px;
+
+		    border-radius: 8px;
+
+		}
+
+
+
+		#affectationManuelleModal .list-group-item:hover {
+
+		    background-color: #f8f9fa;
+
+		    transform: translateX(5px);
+
+		    border-left-color: #6366f1;
+
+		    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+		}
+
+
+
+		#tacheInfoAffectation {
+
+		    border-left: 4px solid #6366f1;
+
+		    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+		    color: white;
+
+		    border-radius: 8px;
+
+		}
+
+
+
+		.list-group {
+
+		    max-height: 450px;
+
+		    overflow-y: auto;
+
+		    padding-right: 8px;
+
+		}
+
+
+
+		.list-group::-webkit-scrollbar {
+
+		    width: 8px;
+
+		}
+
+
+
+		.list-group::-webkit-scrollbar-track {
+
+		    background: #f1f1f1;
+
+		    border-radius: 10px;
+
+		}
+
+
+
+		.list-group::-webkit-scrollbar-thumb {
+
+		    background: #c1c1c1;
+
+		    border-radius: 10px;
+
+		}
+
+
+
+		#membresDisponiblesContainer .list-group-item {
+
+		    animation: fadeInUp 0.4s ease forwards;
+
+		    opacity: 0;
+
+		}
+
+
+
+		#membresDisponiblesContainer .list-group-item:nth-child(1) { animation-delay: 0.1s; }
+
+		#membresDisponiblesContainer .list-group-item:nth-child(2) { animation-delay: 0.2s; }
+
+		#membresDisponiblesContainer .list-group-item:nth-child(3) { animation-delay: 0.3s; }
+
+
+
+		@keyframes fadeInUp {
+
+		    from {
+
+		        opacity: 0;
+
+		        transform: translateY(20px);
+
+		    }
+
+		    to {
+
+		        opacity: 1;
+
+		        transform: translateY(0);
+
+		    }
+
+		}
+
+
+
+		.badge.bg-light {
+
+		    border: 1px solid #dee2e6;
+
+		}
+
+
+
+		#affectationManuelleModal .rounded-circle {
+
+		    border: 3px solid #f8f9fa;
+
+		    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+		}
+
+
+
+		.spinner-border {
+
+		    width: 3rem;
+
+		    height: 3rem;
+
+		    border-width: 0.3rem;
+
+		}
+
+		.swal2-container {
+
+		    z-index: 99999 !important;
+
+		}
+
+
+
+		.swal2-backdrop-show {
+
+		    z-index: 99998 !important;
+
+		}
+
+		.swal-actions-spacing {
+
+		    gap: 10px !important;  
+
+		    display: flex !important;
+
+		    justify-content: center;
+
+		}
+		#edit-nom {
+		    position: relative;
+		    z-index: 10;
+		    pointer-events: auto;
+		}
+
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm fixed-top">
+        <div class="container-fluid">
+           
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/projets}">
+                <div class="logo-icon-small me-2">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <span class="fw-bold">Pro<span class="text-primary">Task</span></span>
+            </a> 
+            <div class="d-flex align-items-center ms-auto">
+                
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar me-2">
+                            <img src="https://ui-avatars.com/api/?name=Jean+Dupont&background=6366f1&color=fff" alt="User">
+                        </div>
+                        <div class="d-none d-md-block">
+                            <small class="d-block">Jean Dupont</small>
+                            <small class="text-muted">Chef de projet</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h6 class="mb-0">Navigation</h6>
+            
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="active">
+                <a th:href="@{/projets}">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Projets</span>
+                    <span class="badge bg-primary rounded-pill ms-auto" th:text="${#lists.size(projets)}">0</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/timeline}">
+                    <i class="fas fa-stream"></i>
+                    <span>Timeline</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/dashboard}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            </li>
+            
+            <li class="sidebar-divider">Mes projets</li>
+            
+            <li th:each="projet : ${projets}">
+                <a href="#" th:onclick="'viewProjectDetails(' + ${projet.id} + ')'">
+                    <div class="project-color" style="background: #6366f1;"></div>
+                    <span th:text="${projet.titre}">Projet</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container-fluid py-4">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h1 class="page-title">Projets</h1>
+                        <p class="page-subtitle" th:text="'Gérez vos ' + ${#lists.size(projets)} + ' projets et leurs tâches'">Gérez tous vos projets</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                                <i class="fas fa-plus me-2"></i>Nouveau projet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="container-fluid py-4">
+            <!-- View Toggle -->
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="viewToggle" id="viewGrid" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="viewGrid">
+                            <i class="fas fa-th-large"></i>
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="viewToggle" id="viewList" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="viewList">
+                            <i class="fas fa-list"></i>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="input-group" style="width: 300px;">
+                        <span class="input-group-text bg-transparent">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Rechercher un projet..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Grid View -->
+            <div class="row" id="projectsGridView">
+                <div th:each="projetData : ${projetsWithStats}" class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                    <div class="card project-card h-100">
+                        <div class="project-color-bar" style="background: #6366f1"></div>
+                        <div class="project-header">
+                            <div class="project-actions dropdown">
+                                <button class="btn btn-light btn-sm rounded-circle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+									<li>
+									    <a class="dropdown-item"
+									       href="#"
+										   
+									       th:onclick=" ' event.preventDefault(); viewProjectDetails(' + ${projetData.projet.id} + ')'">
+									        <i class="fas fa-eye me-2"></i>Voir les détails
+									    </a>
+									</li>
+                                    <li><a class="dropdown-item" href="#" th:onclick="'deleteProject(' + ${projetData.projet.id} + ')'">
+                                        <i class="fas fa-trash me-2 text-danger"></i>Supprimer
+                                    </a></li>
+                                </ul>
+                            </div>
+                            
+							<!-- Titre limité à 5 mots -->
+							<h5 class="project-title" 
+							    th:text="${#strings.abbreviate(projetData.projet.titre, 20)}"
+							    th:title="${projetData.projet.titre}">
+							    Titre projet
+							</h5>
+
+							<!-- Description limitée à 15 mots -->
+							<p class="project-description" 
+							   th:text="${#strings.abbreviate(projetData.projet.description ?: 'Aucune description', 50)}"
+							   th:title="${projetData.projet.description}">
+							   Description
+							</p>
+                            <div class="project-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-user"></i>
+                                    <span th:text="${projetData.projet.chefDeProjet?.nom ?: 'Non assigné'}">Chef projet</span>
+                                </div>
+								<div class="meta-item">
+								    <i class="fas fa-clock"></i>
+								    <th:block th:with="
+								        joursRestants=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), projetData.projet.deadline)},
+								        tachesNonTerminees=${projetData.projet.taches.?[etat != T(org.example.gestionProjets.entities.EtatTache).TERMINEE].size()},
+								        enRetard=${joursRestants < 0 && tachesNonTerminees > 0}">
+
+								        <!-- Plus de 7 jours : badge vert -->
+								        <span th:if="${joursRestants > 7}"
+								              class="badge bg-success"
+								              th:text="'+ ' + ${joursRestants} + ' j'">
+								        </span>
+
+								        <!-- Entre 1 et 7 jours : badge orange -->
+								        <span th:if="${joursRestants > 0 && joursRestants <= 7}"
+								              class="badge bg-warning text-dark"
+								              th:text="'+ ' + ${joursRestants} + ' j'">
+								        </span>
+
+								        <!-- Aujourd'hui : badge bleu -->
+								        <span th:if="${joursRestants == 0}"
+								              class="badge bg-info text-dark">
+								            Aujourd'hui
+								        </span>
+
+								        <!-- En retard : badge rouge (deadline passée + tâches non terminées) -->
+								        <span th:if="${enRetard}"
+								              class="badge bg-danger"
+								              th:text="'- ' + ${T(java.lang.Math).abs(joursRestants)} + ' j'">
+								        </span>
+								        
+								        <!-- Terminé : badge gris (deadline passée + toutes tâches terminées) -->
+								        <span th:if="${joursRestants < 0 && tachesNonTerminees == 0}"
+								              class="badge bg-secondary">
+								            Terminé
+								        </span>
+								    </th:block>
+								</div>
+                            </div>
+                            
+                            <div class="project-progress">
+                                <div class="progress-label">
+                                    <span class="progress-value" th:text="${projetData.progressPercentage} + '%'">0%</span>
+									<th:block th:with="
+									    joursRestants=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), projetData.projet.deadline)},
+									    tachesNonTerminees=${projetData.projet.taches.?[etat != T(org.example.gestionProjets.entities.EtatTache).TERMINEE].size()},
+									    totalTaches=${projetData.projet.taches.size()},
+									    progressPercentage=${totalTaches > 0 ? (totalTaches - tachesNonTerminees) * 100 / totalTaches : 0},
+									    enRetard=${joursRestants < 0 && tachesNonTerminees > 0}">
+
+									    <span class="badge"
+									          th:classappend="${enRetard} ? 'bg-danger' : (${progressPercentage == 100} ? 'bg-success' : 'bg-primary')"
+									          th:text="${enRetard} ? 'En retard' : (${progressPercentage == 100} ? 'Terminé' : 'En cours')">
+									        Statut
+									    </span>
+									</th:block>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" 
+                                         th:style="'width: ' + ${projetData.progressPercentage} + '%; background: ' + 
+                                                   ${projetData.progressPercentage >= 80 ? '#10b981' : (projetData.progressPercentage >= 50 ? '#f59e0b' : '#ef4444')}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="project-team">
+								<!-- Extraire les membres étape par étape -->
+								    <th:block th:with="
+								        tousLesMembres=${projetData.projet.taches.![affectation?.membre]},
+								        membresFiltres=${tousLesMembres.?[#this != null]},
+								        membresUniques=${#lists.toList(#sets.toSet(membresFiltres))}">
+										<div class="team-avatars">
+								        <!-- Afficher max 3 membres -->
+								        <div class="team-avatar" 
+								             th:each="membre, iterStat : ${membresUniques}" 
+								             th:if="${iterStat.index < 3}">
+								            <img th:src="'https://ui-avatars.com/api/?name=' + ${membre.nom} + '&background=6366f1&color=fff'"
+								                 th:alt="${membre.nom}"
+								                 th:title="${membre.nom}">
+								        </div>
+								        
+								        <!-- Badge +X -->
+								        <div class="team-avatar-more" th:if="${#lists.size(membresUniques) > 3}">
+								            <span th:text="'+' + ${#lists.size(membresUniques) - 3}"></span>
+								        </div>
+										</div>
+								    </th:block>
+                                <div class="task-count">
+                                    <i class="fas fa-tasks me-1"></i>
+                                    <span th:text="${#lists.size(projetData.projet.taches)} + ' tâches'">0 tâches</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects List View -->
+            <div class="d-none" id="projectsListView">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Projet</th>
+                                        <th>Chef de projet</th>
+                                        <th>Deadline</th>
+                                        <th>Progression</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="projetData : ${projetsWithStats}">
+										
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="project-color-circle" style="background: #6366f1;"></div>
+                                                <div>
+                                                    <h6 class="mb-0" th:text="${projetData.projet.titre}">Titre</h6>
+                                                    <small class="text-muted" th:text="${projetData.projet.description}">Description</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td th:text="${projetData.projet.chefDeProjet?.nom ?: 'Non assigné'}">Chef</td>
+                                        <td th:text="${#temporals.format(projetData.projet.deadline, 'dd/MM/yyyy')}">Date</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                                    <div class="progress-bar" 
+													th:style="'width: ' + ${projetData.progressPercentage} + '%; background: ' + 
+																									                    ${projetData.progressPercentage >= 80 ? '#10b981' : (projetData.progressPercentage >= 50 ? '#f59e0b' : '#ef4444')}">
+																									   														 
+														 >
+                                                    </div>
+                                                </div>
+                                                <small th:text="${projetData.progressPercentage} + '%'">0%</small>
+												
+                                            </div>
+                                        </td>
+                                        <td>
+											<th:block th:with="
+											   joursRestants=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), projetData.projet.deadline)},
+												tachesNonTerminees=${projetData.projet.taches.?[etat != T(org.example.gestionProjets.entities.EtatTache).TERMINEE].size()},
+													totalTaches=${projetData.projet.taches.size()},
+																				    progressPercentage=${totalTaches > 0 ? (totalTaches - tachesNonTerminees) * 100 / totalTaches : 0},
+																				    enRetard=${joursRestants < 0 && tachesNonTerminees > 0}">
+
+																				    <span class="badge"
+																				          th:classappend="${enRetard} ? 'bg-danger' : (${progressPercentage == 100} ? 'bg-success' : 'bg-primary')"
+																				          th:text="${enRetard} ? 'En retard' : (${progressPercentage == 100} ? 'Terminé' : 'En cours')">
+																				        Statut
+																				    </span>
+																				</th:block>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" 
+                                                    th:onclick="'viewProjectDetails(' + ${projetData.projet.id} + ')'">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="text-center py-5" id="emptyState" th:if="${#lists.isEmpty(projets)}">
+                <div class="empty-state-icon mb-4">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h4 class="mb-3">Aucun projet trouvé</h4>
+                <p class="text-muted mb-4">Commencez par créer votre premier projet</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                    <i class="fas fa-plus me-2"></i>Créer un projet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    
+    <!-- Add Project Modal -->
+    <div class="modal fade" id="addProjectModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nouveau projet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="createProjectForm">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="projectTitle" class="form-label">Titre du projet *</label>
+                                    <input type="text" class="form-control" id="projectTitle" name="titre" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="projectDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="projectDescription" name="description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="projectStartDate" class="form-label">Date de début *</label>
+                                <input type="date" class="form-control" id="projectStartDate" name="dateDebut" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="projectDeadline" class="form-label">Date d'échéance *</label>
+                                <input type="date" class="form-control" id="projectDeadline" name="deadline" required>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tâches initiales (optionnel)</label>
+                            <div id="initialTasksList">
+                                <!-- Initial task template -->
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="addInitialTaskBtn">
+                                <i class="fas fa-plus me-1"></i>Ajouter une tâche
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Créer le projet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nouvelle tâche</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addTaskForm">
+                    <input type="hidden" id="taskProjetId" name="projetId">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="taskName" class="form-label">Nom de la tâche *</label>
+                            <input type="text" class="form-control" id="taskName" name="nom" required>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="taskDuration" class="form-label">Durée (heures) *</label>
+                                <input type="number" class="form-control" id="taskDuration" name="duree" min="0.5" step="0.5" value="8" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="taskPriority" class="form-label">Priorité *</label>
+                                <input type="number" class="form-control" id="taskPriority" name="priorite" min="1" value="3" required>
+                                <small class="text-muted">1 = Très haute priorité, plus élevé = plus basse</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Créer la tâche</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Details Modal -->
+	<div class="modal fade" id="projectDetailsModal" tabindex="-1">
+	     <div class="modal-dialog modal-xl modal-dialog-centered">
+	         <div class="modal-content">
+	             <div class="modal-header">
+	                 <h5 class="modal-title" id="detailsModalTitle"></h5>
+	                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+	             </div>
+	             <div class="modal-body" id="projectDetailsContent">
+	                 <!-- Content will be loaded dynamically -->
+	             </div>
+	         </div>
+	     </div>
+	 </div>
+
+    <!-- Assign Members Modal -->
+    <div class="modal fade" id="assignMembersModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Affecter des membres</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h6>Affectation automatique</h6>
+                            <button class="btn btn-outline-primary btn-sm" id="autoAssignAll">
+                                <i class="fas fa-robot me-1"></i>Affecter automatiquement
+                            </button>
+                        </div>
+                        <p class="text-muted small">Le système affectera automatiquement les membres selon leurs compétences et disponibilités</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Affectation manuelle</h6>
+                        <div class="members-list" id="manualAssignMembers">
+                            <div th:each="membre : ${membres}" class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" 
+                                       th:id="'member-' + ${membre.id}" 
+                                       th:value="${membre.id}">
+                                <label class="form-check-label d-flex align-items-center" 
+                                       th:for="'member-' + ${membre.id}">
+                                    <img th:src="'https://ui-avatars.com/api/?name=' + ${membre.nom} + '&background=6366f1&color=fff'" 
+                                         th:alt="${membre.nom}" 
+                                         style="width: 32px; height: 32px; border-radius: 50%; margin-right: 10px;">
+                                    <div>
+                                        <div th:text="${membre.nom}">Nom membre</div>
+                                        <small class="text-muted" th:text="${membre.role ?: 'Membre'}">Rôle</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveAssignments">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+	<!-- Modal d'affectation manuelle -->
+	<div class="modal fade" id="affectationManuelleModal" tabindex="-1" data-bs-backdrop="static">
+	    <div class="modal-dialog modal-dialog-centered">
+	        <div class="modal-content">
+	            <div class="modal-header">
+	                <h5 class="modal-title">Affecter la tâche à un membre</h5>
+	                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+	            </div>
+	            <div class="modal-body">
+	                <div id="tacheInfoAffectation" class="alert alert-info mb-3">
+	                    <!-- Info de la tâche -->
+	                </div>
+	               
+	                <div id="membresDisponiblesContainer">
+	                    <div class="text-center py-3">
+	                        <div class="spinner-border text-primary" role="status">
+	                            <span class="visually-hidden">Chargement...</span>
+	                        </div>
+	                        <p class="mt-2 text-muted">Chargement des membres disponibles...</p>
+	                    </div>
+	                </div>
+	            </div>
+	            <div class="modal-footer">
+	                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+	
+	<!-- Edit Project Modal -->
+	<div class="modal fade" id="editProjectModal" tabindex="-1">
+	    <div class="modal-dialog modal-lg modal-dialog-centered">
+	        <div class="modal-content">
+	            <div class="modal-header">
+	                <h5 class="modal-title">Modifier le projet</h5>
+	                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+	            </div>
+	            <form id="editProjectForm">
+	                <input type="hidden" id="editProjectId" name="id">
+	                <div class="modal-body">
+	                    <div class="mb-3">
+	                        <label for="editProjectTitle" class="form-label">Titre du projet *</label>
+	                        <input type="text" class="form-control" id="editProjectTitle" name="titre" required>
+	                    </div>
+	                    
+	                    <div class="mb-3">
+	                        <label for="editProjectDescription" class="form-label">Description</label>
+	                        <textarea class="form-control" id="editProjectDescription" name="description" rows="3"></textarea>
+	                    </div>
+	                    
+	                    <div class="row">
+	                        <div class="col-md-6 mb-3">
+	                            <label for="editProjectStartDate" class="form-label">Date de début *</label>
+	                            <input type="date" class="form-control" id="editProjectStartDate" name="dateDebut" required>
+	                        </div>
+	                        <div class="col-md-6 mb-3">
+	                            <label for="editProjectDeadline" class="form-label">Date d'échéance *</label>
+	                            <input type="date" class="form-control" id="editProjectDeadline" name="deadline" required>
+	                        </div>
+	                    </div>
+	                </div>
+	                <div class="modal-footer">
+	                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+	                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+	                </div>
+	            </form>
+
+	        </div>
+	    </div>
+	</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        const projets = /*[[${projets}]]*/ [];
+		
+        document.addEventListener('DOMContentLoaded', function() {
+            initSidebar();
+            initViewToggle();
+            initSearch();
+            initProjectCreation();
+            initProjectEdit();
+            initTaskCreation();
+        });
+        
+        function initSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarClose = document.getElementById('sidebarClose');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => sidebar.classList.toggle('show'));
+            }
+            
+            if (sidebarClose) {
+                sidebarClose.addEventListener('click', () => sidebar.classList.remove('show'));
+            }
+        }
+        
+        function initViewToggle() {
+            const viewGrid = document.getElementById('viewGrid');
+            const viewList = document.getElementById('viewList');
+            const gridView = document.getElementById('projectsGridView');
+            const listView = document.getElementById('projectsListView');
+            
+            viewGrid.addEventListener('change', function() {
+                if (this.checked) {
+                    gridView.classList.remove('d-none');
+                    listView.classList.add('d-none');
+                }
+            });
+            
+            viewList.addEventListener('change', function() {
+                if (this.checked) {
+                    gridView.classList.add('d-none');
+                    listView.classList.remove('d-none');
+                }
+            });
+        }
+        
+        function initSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('.project-card');
+                
+                cards.forEach(card => {
+                    const title = card.querySelector('.project-title').textContent.toLowerCase();
+                    const desc = card.querySelector('.project-description').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                        card.closest('.col-md-6').style.display = '';
+                    } else {
+                        card.closest('.col-md-6').style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Initialize project creation form
+        function initProjectCreation() {
+            const addTaskBtn = document.getElementById('addInitialTaskBtn');
+            const tasksList = document.getElementById('initialTasksList');
+            const createForm = document.getElementById('createProjectForm');
+            
+            if (addTaskBtn) {
+                addTaskBtn.addEventListener('click', function() {
+                    const taskIndex = tasksList.children.length;
+                    const taskHTML = `
+                        <div class="card mb-2 task-item">
+                            <div class="card-body p-3">
+                                <div class="row g-2">
+                                    <div class="col-md-5">
+                                        <input type="text" class="form-control form-control-sm task-nom" 
+                                               placeholder="Nom de la tâche" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control form-control-sm task-duree" 
+                                               placeholder="Durée (heures)" min="1" step="0.5" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control form-control-sm task-priorite" 
+                                               placeholder="Priorité" min="1" required>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <button type="button" class="btn btn-sm btn-danger w-100" 
+                                                onclick="this.closest('.task-item').remove()">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    tasksList.insertAdjacentHTML('beforeend', taskHTML);
+                });
+            }
+            
+            if (createForm) {
+                createForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Gather project data
+                    const projetData = {
+                        titre: document.getElementById('projectTitle').value,
+                        description: document.getElementById('projectDescription').value,
+                        dateDebut: document.getElementById('projectStartDate').value,
+                        deadline: document.getElementById('projectDeadline').value
+                    };
+                    
+                    // Gather tasks data
+                    const taches = [];
+                    const taskItems = tasksList.querySelectorAll('.task-item');
+                    taskItems.forEach(item => {
+                        const nom = item.querySelector('.task-nom').value;
+                        const duree = item.querySelector('.task-duree').value;
+                        const priorite = item.querySelector('.task-priorite').value;
+                        
+                        if (nom && duree && priorite) {
+                            taches.push({
+                                nom: nom,
+                                duree: parseFloat(duree),
+                                priorite: parseInt(priorite)
+                            });
+                        }
+                    });
+                    
+                    // Send to backend
+                    fetch('/api/projets/create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            projet: projetData,
+                            taches: taches
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            showSnackbar(data.message, 'success');
+                            bootstrap.Modal.getInstance(document.getElementById('addProjectModal')).hide();
+                            createForm.reset();
+                            tasksList.innerHTML = '';
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showSnackbar(data.error || 'Erreur lors de la création', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showSnackbar('Erreur lors de la création du projet', 'error');
+                    });
+                });
+            }
+        }
+        
+        // Initialize project edit functionality
+        function initProjectEdit() {
+            const editForm = document.getElementById('editProjectForm');
+            
+            if (editForm) {
+                editForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const projectId = document.getElementById('editProjectId').value;
+                    const projetData = {
+                        titre: document.getElementById('editProjectTitle').value,
+                        description: document.getElementById('editProjectDescription').value,
+                        dateDebut: document.getElementById('editProjectStartDate').value,
+                        deadline: document.getElementById('editProjectDeadline').value
+                    };
+                    
+                    fetch(`/api/projets/${projectId}/update`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(projetData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            showSnackbar(data.message, 'success');
+                            bootstrap.Modal.getInstance(document.getElementById('editProjectModal')).hide();
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showSnackbar(data.error || 'Erreur lors de la modification', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showSnackbar('Erreur lors de la modification du projet', 'error');
+                    });
+                });
+            }
+        }
+        
+        // Initialize task creation functionality
+        function initTaskCreation() {
+            const addTaskForm = document.getElementById('addTaskForm');
+            
+            if (addTaskForm) {
+                addTaskForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const projectId = document.getElementById('taskProjetId').value;
+                    const tacheData = {
+                        nom: document.getElementById('taskName').value,
+                        duree: parseFloat(document.getElementById('taskDuration').value),
+                        priorite: parseInt(document.getElementById('taskPriority').value)
+                    };
+                    
+                    fetch(`/api/projets/${projectId}/taches/create`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(tacheData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.message) {
+                            showSnackbar(data.message, 'success');
+                            bootstrap.Modal.getInstance(document.getElementById('addTaskModal')).hide();
+                            addTaskForm.reset();
+                            // Reload project details to show the new task
+                            viewProjectDetails(projectId);
+                        } else {
+                            showSnackbar(data.error || 'Erreur lors de la création de la tâche', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showSnackbar('Erreur lors de la création de la tâche', 'error');
+                    });
+                });
+            }
+        }
+        
+      
+        
+        function deleteProject(projectId) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce projet ?')) {
+                fetch('/projets/' + projectId + '/delete', {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+
+// Fonction pour obtenir la classe CSS de statut
+function getStatusClass(etat) {
+    const statusMap = {
+        'A_FAIRE': 'bg-secondary',
+        'EN_COURS': 'bg-primary',
+        'TERMINEE': 'bg-success',
+        'EN_ATTENTE': 'bg-warning'
+    };
+    return statusMap[etat] || 'bg-secondary';
+}
+
+// Fonction pour obtenir le texte de statut
+function getStatusText(etat) {
+    const statusTextMap = {
+        'A_FAIRE': 'À faire',
+        'EN_COURS': 'En cours',
+        'TERMINEE': 'Terminée',
+        'EN_ATTENTE': 'En attente'
+    };
+    return statusTextMap[etat] || etat;
+}
+
+// Fonction pour formater les dates
+function formatDate(dateString) {
+    if (!dateString) return 'Non définie';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', { 
+        day: '2-digit', 
+        month: '2-digit', 
+        year: 'numeric' 
+    });
+}
+
+// Fonction pour calculer les jours restants
+function calculateDaysLeft(deadline) {
+    if (!deadline) return 0;
+    const today = new Date();
+    const deadlineDate = new Date(deadline);
+    const diffTime = deadlineDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+}
+
+// Fonction pour calculer la progression du projet
+function calculateProjectProgress(project) {
+    const tasks = project.taches || [];
+    if (tasks.length === 0) return 0;
+    
+    const completedTasks = tasks.filter(t => t.etat === 'TERMINEE').length;
+    return Math.round((completedTasks / tasks.length) * 100);
+}
+
+// Fonction pour obtenir la couleur de la barre de progression
+function getProgressColor(percentage) {
+    if (percentage >= 75) return '#10b981';
+    if (percentage >= 50) return '#3b82f6';
+    if (percentage >= 25) return '#f59e0b';
+    return '#ef4444';
+}
+
+
+// Fonction pour obtenir la classe CSS de priorité (basée sur un nombre 1-3)
+// Fonction pour obtenir la classe CSS de priorité (échelle dynamique)
+function getPriorityClass(priorite) {
+    if (priorite == null) return 'bg-secondary';
+    
+    if (priorite === 1) return 'bg-danger';     
+    if (priorite === 2) return 'bg-warning';     
+    if (priorite === 3) return 'bg-info';        
+    if (priorite === 4) return 'bg-primary';     
+    if (priorite >= 5) return 'bg-success';      
+    
+    return 'bg-secondary';
+}
+
+// Fonction pour obtenir le texte de priorité
+/*function getPriorityText(priorite) {
+    if (priorite === 1) return 'Haute';
+    if (priorite === 2) return 'Moyenne';
+    if (priorite === 3) return 'Basse';
+    return 'Non définie';
+}*/
+
+// Fonction pour obtenir la classe CSS de statut
+function getStatusClass(etat) {
+    const statusMap = {
+        'A_FAIRE': 'bg-secondary',
+        'EN_COURS': 'bg-primary',
+        'TERMINEE': 'bg-success',
+        'EN_ATTENTE': 'bg-warning'
+    };
+    return statusMap[etat] || 'bg-secondary';
+}
+
+// Fonction pour obtenir le texte de statut
+function getStatusText(etat) {
+    const statusTextMap = {
+        'A_FAIRE': 'À faire',
+        'EN_COURS': 'En cours',
+        'TERMINEE': 'Terminée',
+        'EN_ATTENTE': 'En attente'
+    };
+    return statusTextMap[etat] || etat;
+}
+
+// Fonction pour formater les dates
+function formatDate(dateString) {
+    if (!dateString) return 'Non définie';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', { 
+        day: '2-digit', 
+        month: '2-digit', 
+        year: 'numeric' 
+    });
+}
+
+// Fonction pour calculer les jours restants
+function calculateDaysLeft(deadline) {
+    if (!deadline) return 0;
+    const today = new Date();
+    const deadlineDate = new Date(deadline);
+    const diffTime = deadlineDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+}
+
+// Fonction pour calculer la progression du projet
+function calculateProjectProgress(project) {
+    const tasks = project.taches || [];
+    if (tasks.length === 0) return 0;
+    
+    const completedTasks = tasks.filter(t => t.etat === 'TERMINEE').length;
+    return Math.round((completedTasks / tasks.length) * 100);
+}
+
+// Fonction pour obtenir la couleur de la barre de progression
+function getProgressColor(percentage) {
+    if (percentage >= 75) return '#10b981';
+    if (percentage >= 50) return '#3b82f6';
+    if (percentage >= 25) return '#f59e0b';
+    return '#ef4444';
+}
+
+// Fonction pour extraire les membres uniques du projet
+function getProjectMembers(project) {
+    const tasks = project.taches || [];
+    const membersMap = new Map();
+    
+    tasks.forEach(task => {
+        if (task.affectation && task.affectation.membre) {
+            const membre = task.affectation.membre;
+            if (!membersMap.has(membre.id)) {
+                membersMap.set(membre.id, {
+                    id: membre.id,
+                    name: membre.nom
+                });
+            }
+        }
+    });
+    
+    return Array.from(membersMap.values());
+}
+
+// Variables globales pour la pagination
+let currentPage = 1;
+let itemsPerPage = 5;
+let allTasks = [];
+let currentProjectId = null;
+
+// Fonction pour paginer les tâches
+function paginateTasks(tasks, page, perPage) {
+    const start = (page - 1) * perPage;
+    const end = start + perPage;
+    return tasks.slice(start, end);
+}
+
+// Fonction pour générer les boutons de pagination
+function generatePagination(totalItems, currentPage, itemsPerPage) {
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    
+    if (totalPages <= 1) return '';
+    
+    let paginationHTML = '<nav><ul class="pagination pagination-sm justify-content-center mb-0">';
+    
+    // Bouton Précédent
+    paginationHTML += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${currentPage - 1}); return false;">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+    `;
+    
+    // Numéros de page
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            paginationHTML += `
+                <li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${i}); return false;">${i}</a>
+                </li>
+            `;
+        } else if (i === currentPage - 2 || i === currentPage + 2) {
+            paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+        }
+    }
+    
+    // Bouton Suivant
+    paginationHTML += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${currentPage + 1}); return false;">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+    `;
+    
+    paginationHTML += '</ul></nav>';
+    return paginationHTML;
+}
+
+// Fonction pour changer de page
+function changePage(page) {
+    const totalPages = Math.ceil(allTasks.length / itemsPerPage);
+    if (page < 1 || page > totalPages) return;
+    
+    currentPage = page;
+    renderTasksTable();
+}
+
+// Fonction pour générer le tableau des tâches
+function renderTasksTable() {
+    const paginatedTasks = paginateTasks(allTasks, currentPage, itemsPerPage);
+    
+    const tableHTML = `
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tâche</th>
+                        <th>Priorité</th>
+                        <th>Durée</th>
+                        <th>Assignée à</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${paginatedTasks.length > 0 ? paginatedTasks.map(task => `
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    
+                                    <span class="${task.etat === 'TERMINEE' ? 'text-decoration-line-through text-muted' : ''}">
+                                        ${task.nom}
+                                    </span>
+                                </div>
+                            </td>
+                            <td><span class="badge ${getPriorityClass(task.priorite)}">${task.priorite ?? 'N/A'}</span></td>
+                            <td>${task.duree} h </td>
+							<td>
+
+							                     ${task.affectation && task.affectation.membre ? `
+
+							                                    <div class="d-flex align-items-center">
+
+							                                        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(task.affectation.membre.nom)}&background=6366f1&color=fff" 
+
+							                                             alt="${task.affectation.membre.nom}" 
+
+							                                             style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;">
+
+							                                        ${task.affectation.membre.nom}
+
+							                                    </div>
+
+							                                ` : `
+
+							                                    <button class="btn btn-sm btn-outline-primary" onclick="affecterManuellement(${task.id})">
+
+							                                        <i class="fas fa-user-plus me-1"></i>Affecter
+
+							                                    </button>
+
+							                                `}
+
+							                            </td>
+                            <td><span class="badge ${getStatusClass(task.etat)}">${getStatusText(task.etat)}</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-info" onclick="viewTaskDetails(${task.id})" title="Détails">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-warning" onclick="editTask(${task.id}, ${currentProjectId})" 
+									${!(task.etat === 'A_FAIRE') ? 'disabled' : ''}
+									 title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="deleteTask(${task.id}, ${currentProjectId})" 
+									${!(task.etat === 'A_FAIRE') ? 'disabled' : ''}
+									title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('') : `
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="fas fa-tasks fa-2x mb-2 d-block"></i>
+                                Aucune tâche pour ce projet
+                            </td>
+                        </tr>
+                    `}
+                </tbody>
+            </table>
+        </div>
+        
+        ${paginatedTasks.length > 0 ? `
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted small">
+                    Affichage de ${((currentPage - 1) * itemsPerPage) + 1} à ${Math.min(currentPage * itemsPerPage, allTasks.length)} sur ${allTasks.length} tâches
+                </div>
+                ${generatePagination(allTasks.length, currentPage, itemsPerPage)}
+            </div>
+            
+            <div class="mt-3 d-flex gap-2">
+                <button class="btn btn-success" onclick="affecterAutomatiquement(${currentProjectId})">
+                    <i class="fas fa-magic me-2"></i>Affectation automatique
+                </button>
+            </div>
+        ` : ''}
+    `;
+    
+    const tasksContainer = document.getElementById('tasksTableContainer');
+    if (tasksContainer) {
+        tasksContainer.innerHTML = tableHTML;
+    }
+}
+
+// Fonction principale pour afficher les détails du projet
+function viewProjectDetails(projectId) {
+    currentProjectId = projectId;
+    currentPage = 1; // Réinitialiser la page
+    
+    fetch(`/api/projets/${projectId}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Erreur chargement projet");
+            }
+            return response.json();
+        })
+        .then(project => {
+            const modalTitle = document.getElementById('detailsModalTitle');
+            const modalContent = document.getElementById('projectDetailsContent');
+            
+            modalTitle.textContent = project.titre;
+            
+			allTasks = (project.taches || []).sort((a, b) => {
+			    // Trier par priorité (croissant)
+			    if (a.priorite !== b.priorite) {
+			        return (a.priorite || 999) - (b.priorite || 999);
+			    }
+			    // Puis par ID (croissant)
+			    return a.id - b.id;
+			});
+            const progressPercentage = calculateProjectProgress(project);
+            const daysLeft = calculateDaysLeft(project.deadline);
+            const members = getProjectMembers(project);
+			
+			const isEnRetard = isProjectEnRetard(project);
+            modalContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">Description</h6>
+                                <p class="card-text">${project.description || 'Aucune description'}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="card-title mb-0">Tâches du projet (${allTasks.length})</h6>
+                                    <button class="btn btn-primary btn-sm" onclick="openAddTaskModal(${project.id})">
+                                        <i class="fas fa-plus me-1"></i>Ajouter une tâche
+                                    </button>
+                                </div>
+                                
+                                <div id="tasksTableContainer">
+                                    <!-- Le tableau sera inséré ici -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">Informations du projet</h6>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span>Date de début:</span>
+                                        <strong>${formatDate(project.dateDebut)}</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span>Date d'échéance:</span>
+										<strong class="${isEnRetard ? 'text-danger' : ''}">
+										            ${formatDate(project.deadline)}
+										            ${isEnRetard ? ' (En retard)' : daysLeft < 0 ? ' (Terminé)' : ''}
+										        </strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span>Chef de projet:</span>
+                                        <strong>${project.chefDeProjet?.nom +" "+project.chefDeProjet?.prenom || 'Non assigné'}</strong>
+                                    </li>
+                                    <li class="list-group-item px-0">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Progression:</span>
+                                            <strong>${progressPercentage}%</strong>
+                                        </div>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 style="width: ${progressPercentage}%; background: ${getProgressColor(progressPercentage)};"></div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="card-title mb-0">Membres de l'équipe</h6>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    ${members.length > 0 ? members.map(member => `
+                                        <div class="team-member text-center">
+                                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=6366f1&color=fff" 
+                                                 alt="${member.name}" 
+                                                 style="width: 40px; height: 40px; border-radius: 50%;">
+                                            <small class="d-block mt-1">${member.name.split(' ')[0]}</small>
+                                        </div>
+                                    `).join('') : '<span class="text-muted">Aucun membre assigné</span>'}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3">Actions rapides</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary" onclick="editProject(${project.id})">
+                                        <i class="fas fa-edit me-2"></i>Modifier le projet
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="deleteProject(${project.id})">
+                                        <i class="fas fa-trash me-2"></i>Supprimer le projet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Rendre le tableau des tâches
+            renderTasksTable();
+            
+            const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+            modal.show();
+        })
+        .catch(error => {
+            console.error(error);
+            alert("Impossible de charger les détails du projet");
+        });
+}
+
+// Fonction pour ouvrir le modal d'ajout de tâche
+function openAddTaskModal(projectId) {
+    // Fermer le modal de détails
+    const detailsModal = bootstrap.Modal.getInstance(document.getElementById('projectDetailsModal'));
+    if (detailsModal) {
+        detailsModal.hide();
+    }
+    
+    // Réinitialiser le formulaire
+    document.getElementById('addTaskForm').reset();
+    document.getElementById('taskProjetId').value = projectId;
+    
+    // Ouvrir le modal d'ajout
+    const addModal = new bootstrap.Modal(document.getElementById('addTaskModal'));
+    addModal.show();
+}
+
+
+
+
+// Fonction pour affecter automatiquement toutes les tâches
+function affecterAutomatiquement(projectId) {
+    Swal.fire({
+        title: 'Affectation automatique',
+        html: `
+            <p>Voulez-vous affecter automatiquement toutes les tâches non assignées ?</p>
+            <div class="alert alert-info mt-3 text-start">
+                <i class="fas fa-info-circle me-2"></i>
+                <small>Le système va analyser les compétences et la charge de travail de chaque membre pour optimiser les affectations.</small>
+            </div>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: '<i class="fas fa-magic me-1"></i> Oui, affecter automatiquement',
+        cancelButtonText: '<i class="fas fa-times me-1"></i> Annuler',
+        reverseButtons: true,
+        customClass: {
+            confirmButton: 'btn btn-success px-4',
+            cancelButton: 'btn btn-secondary px-4'
+        },
+        buttonsStyling: false
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Afficher un loader pendant l'affectation
+            Swal.fire({
+                title: 'Affectation en cours...',
+                html: '<p>Analyse des compétences et calcul des charges...</p>',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch(`/affectations/repartition-auto/${projectId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || data.message || "Erreur lors de l'affectation automatique");
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                Swal.close();
+                
+                // Afficher le résultat avec détails
+                const nbAffectations = data.nbAffectations || data.count || 0;
+                
+                if (nbAffectations > 0) {
+                    showSnackbar(`${nbAffectations} tâche(s) affectée(s) avec succès !`, 'success');
+                } else {
+                    showSnackbar('Aucune tâche à affecter', 'info');
+                }
+                
+                // Recharger les détails du projet
+                viewProjectDetails(projectId);
+            })
+            .catch(error => {
+                console.error(error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur d\'affectation',
+                    text: error.message,
+                    confirmButtonColor: '#ef4444'
+                });
+            });
+        }
+    });
+}
+
+// Fonction pour voir les détails d'une tâche
+function viewTaskDetails(taskId) {
+    fetch(`/projets/taches/${taskId}`)
+        .then(response => response.json())
+        .then(task => {
+            const competences = task.competencesRequises || [];
+            const hasAffectation = task.affectation != null;
+            
+            Swal.fire({
+                title: '<i class="fas fa-info-circle text-primary me-2"></i>Détails de la tâche',
+				html: `
+				                    <div class="task-details-container">
+				                        <!-- Informations principales -->
+				                        <div class="stats-grid mb-4">
+				                            <div class="stat-card">
+				                                <div class="stat-icon bg-success-subtle">
+				                                    <i class="fas fa-clock text-success"></i>
+				                                </div>
+				                                <div class="stat-info">
+				                                    <span class="stat-label">Durée</span>
+				                                    <span class="stat-value">${task.duree}h</span>
+				                                </div>
+				                            </div>
+				                            
+				                            <div class="stat-card">
+				                                <div class="stat-icon bg-danger-subtle">
+				                                    <i class="fas fa-flag text-danger"></i>
+				                                </div>
+				                                <div class="stat-info">
+				                                    <span class="stat-label">Priorité</span>
+				                                    <span class="stat-value">${task.priorite}</span>
+				                                </div>
+				                            </div>
+				                            
+				                            <div class="stat-card">
+				                                <div class="stat-icon bg-info-subtle">
+				                                    <i class="fas fa-hourglass-half text-info"></i>
+				                                </div>
+				                                <div class="stat-info">
+				                                    <span class="stat-label">Travaillé</span>
+				                                    <span class="stat-value">${task.tempsTravaille || 0}h</span>
+				                                </div>
+				                            </div>
+				                            
+				                            <div class="stat-card">
+				                                <div class="stat-icon bg-warning-subtle">
+				                                    <i class="fas fa-chart-line text-warning"></i>
+				                                </div>
+				                                <div class="stat-info">
+				                                    <span class="stat-label">État</span>
+				                                    <span class="badge ${getStatusClass(task.etat)} mt-1">${getStatusText(task.etat)}</span>
+				                                </div>
+				                            </div>
+				                        </div>
+				                        
+				                        <!-- Membre assigné -->
+				                        ${hasAffectation ? `
+				                            <div class="info-section mb-3">
+				                                <div class="section-header">
+				                                    <i class="fas fa-user-check text-success me-2"></i>
+				                                    <span>Membre assigné</span>
+				                                </div>
+				                                <div class="member-card">
+				                                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(task.affectation.membre.nom)}&background=10b981&color=fff" 
+				                                         alt="${task.affectation.membre.nom}">
+				                                    <div class="member-info">
+				                                        <div class="member-name">${task.affectation.membre.nom} ${task.affectation.membre.prenom}</div>
+				                                        <div class="member-charge">
+				                                            <i class="fas fa-briefcase me-1"></i>
+				                                            Charge: ${task.affectation.membre.chargeActuelle || 0} h /${task.affectation.membre.disponibilite || 0} h
+				                                        </div>
+				                                    </div>
+				                                </div>
+				                            </div>
+				                        ` : `
+				                            <div class="info-section mb-3">
+				                                <div class="alert-custom alert-warning">
+				                                    <i class="fas fa-exclamation-circle me-2"></i>
+				                                    Aucun membre assigné à cette tâche
+				                                </div>
+				                            </div>
+				                        `}
+				                        
+				                        <!-- Compétences requises -->
+				                        <div class="info-section">
+				                            <div class="section-header">
+				                                <i class="fas fa-star text-warning me-2"></i>
+				                                <span>Compétences requises</span>
+				                                <span class="badge bg-secondary ms-auto">${competences.length}</span>
+				                            </div>
+				                            ${competences.length > 0 ? `
+				                                <div class="competences-grid">
+				                                    ${competences.map(comp => `
+				                                        <div class="competence-badge">
+				                                            <i class="fas fa-check-circle me-2"></i>
+				                                            ${comp.nom}
+				                                        </div>
+				                                    `).join('')}
+				                                </div>
+				                            ` : `
+				                                <div class="alert-custom alert-info">
+				                                    <i class="fas fa-info-circle me-2"></i>
+				                                    Aucune compétence spécifique requise
+				                                </div>
+				                            `}
+				                        </div>
+				                    </div>
+				                    
+				                    <style>
+				                        .task-details-container {
+				                            text-align: left;
+				                            padding: 0 1rem;
+				                        }
+				                        
+				                        .stats-grid {
+				                            display: grid;
+				                            grid-template-columns: repeat(2, 1fr);
+				                            gap: 1rem;
+				                        }
+				                        
+				                        .stat-card {
+				                            display: flex;
+				                            align-items: center;
+				                            gap: 1rem;
+				                            padding: 1rem;
+				                            background: #f8fafc;
+				                            border-radius: 12px;
+				                            border: 1px solid #e2e8f0;
+				                            transition: all 0.2s;
+				                        }
+				                        
+				                        .stat-card:hover {
+				                            transform: translateY(-2px);
+				                            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+				                        }
+				                        
+				                        .stat-icon {
+				                            width: 48px;
+				                            height: 48px;
+				                            display: flex;
+				                            align-items: center;
+				                            justify-content: center;
+				                            border-radius: 10px;
+				                            font-size: 1.25rem;
+				                        }
+				                        
+				                        .bg-success-subtle { background: #d1fae5; }
+				                        .bg-danger-subtle { background: #fee2e2; }
+				                        .bg-info-subtle { background: #dbeafe; }
+				                        .bg-warning-subtle { background: #fef3c7; }
+				                        
+				                        .stat-info {
+				                            display: flex;
+				                            flex-direction: column;
+				                        }
+				                        
+				                        .stat-label {
+				                            font-size: 0.75rem;
+				                            color: #64748b;
+				                            text-transform: uppercase;
+				                            font-weight: 600;
+				                            letter-spacing: 0.5px;
+				                        }
+				                        
+				                        .stat-value {
+				                            font-size: 1.5rem;
+				                            font-weight: 700;
+				                            color: #1e293b;
+				                            line-height: 1;
+				                            margin-top: 0.25rem;
+				                        }
+				                        
+				                        .info-section {
+				                            background: white;
+				                            border: 1px solid #e2e8f0;
+				                            border-radius: 12px;
+				                            padding: 1.25rem;
+				                        }
+				                        
+				                        .section-header {
+				                            display: flex;
+				                            align-items: center;
+				                            font-weight: 600;
+				                            color: #1e293b;
+				                            margin-bottom: 1rem;
+				                            font-size: 1rem;
+				                        }
+				                        
+				                        .member-card {
+				                            display: flex;
+				                            align-items: center;
+				                            gap: 1rem;
+				                            padding: 1rem;
+				                            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+				                            border-radius: 10px;
+				                            border: 1px solid #bbf7d0;
+				                        }
+				                        
+				                        .member-card img {
+				                            width: 56px;
+				                            height: 56px;
+				                            border-radius: 50%;
+				                            border: 3px solid white;
+				                            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+				                        }
+				                        
+				                        .member-info {
+				                            flex: 1;
+				                        }
+				                        
+				                        .member-name {
+				                            font-weight: 600;
+				                            color: #166534;
+				                            font-size: 1.1rem;
+				                            margin-bottom: 0.25rem;
+				                        }
+				                        
+				                        .member-charge {
+				                            color: #15803d;
+				                            font-size: 0.875rem;
+				                        }
+				                        
+				                        .competences-grid {
+				                            display: flex;
+				                            flex-wrap: wrap;
+				                            gap: 0.5rem;
+				                        }
+				                        
+				                        .competence-badge {
+				                            display: inline-flex;
+				                            align-items: center;
+				                            padding: 0.5rem 1rem;
+				                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				                            color: white;
+				                            border-radius: 8px;
+				                            font-size: 0.875rem;
+				                            font-weight: 500;
+				                            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+				                            transition: all 0.2s;
+				                        }
+				                        
+				                        .competence-badge:hover {
+				                            transform: translateY(-2px);
+				                            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+				                        }
+				                        
+				                        .alert-custom {
+				                            padding: 1rem;
+				                            border-radius: 8px;
+				                            font-size: 0.9rem;
+				                            display: flex;
+				                            align-items: center;
+				                        }
+				                        
+				                        .alert-warning {
+				                            background: #fef3c7;
+				                            color: #92400e;
+				                            border: 1px solid #fbbf24;
+				                        }
+				                        
+				                        .alert-info {
+				                            background: #dbeafe;
+				                            color: #1e40af;
+				                            border: 1px solid #60a5fa;
+				                        }
+				                        
+				                        @media (max-width: 576px) {
+				                            .stats-grid {
+				                                grid-template-columns: 1fr;
+				                            }
+				                        }
+				                    </style>
+				                `,
+                width: '600px',
+                showCloseButton: true,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-4 shadow-lg'
+                }
+            });
+        })
+        .catch(error => {
+            console.error(error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur',
+                text: 'Impossible de récupérer les détails de la tâche'
+            });
+        });
+}
+
+/*function editTask(taskId, projectId) {
+    // Récupérer les détails de la tâche
+    fetch(`/projets/taches/${taskId}`)
+        .then(response => response.json())
+        .then(task => {
+            // Sauvegarder la durée d'origine
+            const originalDuree = task.duree;
+            const hasAffectation = task.affectation != null;
+            
+            Swal.fire({
+                title: 'Modifier la tâche',
+                html: `
+                    <div class="text-start">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nom de la tâche</label>
+                            <input type="text" id="edit-nom" class="form-control" value="${task.nom}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Durée (jours)</label>
+                            <input type="number" id="edit-duree" class="form-control" value="${task.duree}" step="0.5">
+                            ${hasAffectation ? '<small class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>Modifier la durée supprimera l\'affectation actuelle</small>' : ''}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Priorité</label>
+                            <select id="edit-priorite" class="form-select">
+                                <option value="1" ${task.priorite === 1 ? 'selected' : ''}>1 - Urgente</option>
+                                <option value="2" ${task.priorite === 2 ? 'selected' : ''}>2 - Haute</option>
+                                <option value="3" ${task.priorite === 3 ? 'selected' : ''}>3 - Moyenne</option>
+                                <option value="4" ${task.priorite === 4 ? 'selected' : ''}>4 - Normale</option>
+                                <option value="5" ${task.priorite === 5 ? 'selected' : ''}>5 - Basse</option>
+                            </select>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#f59e0b',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: '<i class="fas fa-save me-1"></i> Enregistrer',
+                cancelButtonText: '<i class="fas fa-times me-1"></i> Annuler',
+                reverseButtons: true,
+                customClass: {
+                    confirmButton: 'btn btn-warning px-4',
+                    cancelButton: 'btn btn-secondary px-4'
+                },
+                buttonsStyling: false,
+                preConfirm: () => {
+                    const nom = document.getElementById('edit-nom').value;
+                    const duree = parseFloat(document.getElementById('edit-duree').value);
+                    const priorite = parseInt(document.getElementById('edit-priorite').value);
+                    
+                    if (!nom) {
+                        Swal.showValidationMessage('Le nom est obligatoire');
+                        return false;
+                    }
+                    if (!duree || duree <= 0) {
+                        Swal.showValidationMessage('La durée doit être supérieure à 0');
+                        return false;
+                    }
+                    
+                    return { nom, duree, priorite };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const { nom, duree, priorite } = result.value;
+                    const dureeModifiee = duree !== originalDuree;
+                    
+                    // Si la durée est modifiée et qu'il y a une affectation, demander confirmation
+                    if (dureeModifiee && hasAffectation) {
+                        Swal.fire({
+                            title: 'Attention !',
+                            text: `Le membre ${task.affectation.membre.nom} sera désassigné de cette tâche et sa charge actuelle sera décrémentée. Voulez-vous continuer ?`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#ef4444',
+                            cancelButtonColor: '#6b7280',
+                            confirmButtonText: 'Oui, continuer',
+                            cancelButtonText: 'Annuler'
+                        }).then((confirmResult) => {
+                            if (confirmResult.isConfirmed) {
+                                performTaskUpdate(taskId, projectId, nom, duree, priorite, true);
+                            }
+                        });
+                    } else {
+                        performTaskUpdate(taskId, projectId, nom, duree, priorite, dureeModifiee);
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            console.error(error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur',
+                text: 'Impossible de récupérer les détails de la tâche'
+            });
+        });
+}*/
+function editTask(taskId, projectId) {
+    // Récupérer les détails de la tâche
+    fetch(`/projets/taches/${taskId}`)
+        .then(response => response.json())
+        .then(task => {
+            // Sauvegarder la durée d'origine
+            const originalDuree = task.duree;
+            const hasAffectation = task.affectation != null;
+            const membreNom = hasAffectation ? task.affectation.membre.nom+" "+task.affectation.membre.prenom : '';
+            const competences = task.competencesRequises || [];
+            
+            // Récupérer toutes les compétences disponibles
+            fetch('/competences/all')
+                .then(res => res.json())
+                .then(allCompetences => {
+                    Swal.fire({
+                        title: '<i class="fas fa-edit text-primary me-2"></i>Modifier la tâche',
+                        html: `
+                            <div class="text-start px-3">
+                                ${hasAffectation ? `
+                                    <div class="alert alert-info border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                        <i class="fas fa-user-check me-2"></i>
+                                        <strong>Membre assigné :</strong> ${membreNom}
+                                    </div>
+                                ` : ''}
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold d-flex align-items-center">
+                                        <i class="fas fa-tasks text-primary me-2"></i>
+                                        Nom de la tâche
+                                    </label>
+                                    <input type="text" id="edit-nom" class="form-control form-control-lg shadow-sm" 
+                                           value="${task.nom}" placeholder="Entrez le nom de la tâche">
+                                </div>
+                                
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold d-flex align-items-center">
+                                            <i class="fas fa-clock text-success me-2"></i>
+                                            Durée (heures)
+                                        </label>
+                                        <input type="number" id="edit-duree" class="form-control form-control-lg shadow-sm" 
+                                               value="${task.duree}" step="0.5" min="0.5" placeholder="Ex: 5.5">
+                                        ${hasAffectation ? `
+                                            <div class="alert alert-warning border-0 mt-2 py-2 px-3" style="font-size: 0.85rem;">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                                Modifier la durée désassignera <strong>${membreNom}</strong>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold d-flex align-items-center">
+                                            <i class="fas fa-flag text-danger me-2"></i>
+                                            Priorité
+                                        </label>
+                                        <input type="number" id="edit-priorite" class="form-control form-control-lg shadow-sm" 
+                                               value="${task.priorite}" min="1" step="1" placeholder="Ex: 1">
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            1 = Très haute, 5 = Basse
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold d-flex align-items-center">
+                                        <i class="fas fa-star text-warning me-2"></i>
+                                        Compétences requises
+                                    </label>
+                                    <div class="card border-0 shadow-sm" style="max-height: 200px; overflow-y: auto;">
+                                        <div class="card-body">
+                                            ${allCompetences.length > 0 ? allCompetences.map(comp => `
+                                                <div class="form-check mb-2">
+                                                    <input class="form-check-input competence-checkbox" type="checkbox" 
+                                                           value="${comp.id}" id="comp-${comp.id}"
+                                                           ${competences.some(c => c.id === comp.id) ? 'checked' : ''}>
+                                                    <label class="form-check-label" for="comp-${comp.id}">
+                                                        ${comp.nom}
+                                                    </label>
+                                                </div>
+                                            `).join('') : '<p class="text-muted mb-0">Aucune compétence disponible</p>'}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                
+                            </div>
+                        `,
+						width: '700px',
+						    showCancelButton: true,
+						    confirmButtonText: '<i class="fas fa-save me-2"></i> Enregistrer les modifications',
+						    cancelButtonText: '<i class="fas fa-times me-2"></i> Annuler',
+						    reverseButtons: true,
+
+						    customClass: {
+						        popup: 'rounded-4 shadow-lg',
+						        confirmButton: 'btn btn-secondary px-4 py-2 shadow',
+						        cancelButton: 'btn btn-outline-secondary px-4 py-2'
+						    },
+                        buttonsStyling: false,
+                        preConfirm: () => {
+                            const nom = document.getElementById('edit-nom').value.trim();
+                            const duree = parseFloat(document.getElementById('edit-duree').value);
+                            const priorite = parseInt(document.getElementById('edit-priorite').value);
+                            
+                            // Récupérer les compétences sélectionnées
+                            const selectedCompetences = Array.from(document.querySelectorAll('.competence-checkbox:checked'))
+                                .map(cb => parseInt(cb.value));
+                            
+                            if (!nom) {
+                                Swal.showValidationMessage('<i class="fas fa-exclamation-circle me-1"></i>Le nom de la tâche est obligatoire');
+                                return false;
+                            }
+                            if (!duree || duree <= 0) {
+                                Swal.showValidationMessage('<i class="fas fa-exclamation-circle me-1"></i>La durée doit être supérieure à 0');
+                                return false;
+                            }
+                            if (!priorite || priorite < 1) {
+                                Swal.showValidationMessage('<i class="fas fa-exclamation-circle me-1"></i>La priorité doit être supérieure ou égale à 1');
+                                return false;
+                            }
+                            if (nom.length < 3) {
+                                Swal.showValidationMessage('<i class="fas fa-exclamation-circle me-1"></i>Le nom doit contenir au moins 3 caractères');
+                                return false;
+                            }
+                            
+                            return { nom, duree, priorite, competences: selectedCompetences };
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            const { nom, duree, priorite, competences: selectedCompetences } = result.value;
+                            const dureeModifiee = duree !== originalDuree;
+                            
+                            // Si la durée est modifiée et qu'il y a une affectation, demander confirmation
+                            if (dureeModifiee && hasAffectation) {
+                                Swal.fire({
+                                    title: 'Confirmation requise',
+                                    html: `
+                                        <div class="text-start">
+                                            <div class="alert alert-warning border-0 shadow-sm">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                <strong>Impact de la modification :</strong>
+                                            </div>
+                                            <ul class="list-unstyled ms-3">
+                                                <li class="mb-2">
+                                                    <i class="fas fa-user-times text-danger me-2"></i>
+                                                    <strong>${membreNom}</strong> sera désassigné de cette tâche
+                                                </li>
+                                                <li class="mb-2">
+                                                    <i class="fas fa-chart-line text-info me-2"></i>
+                                                    Sa charge actuelle sera décrémentée de <strong>${originalDuree} jours</strong>
+                                                </li>
+                                                <li>
+                                                    <i class="fas fa-redo text-warning me-2"></i>
+                                                    Vous devrez réaffecter cette tâche manuellement
+                                                </li>
+                                            </ul>
+                                            <div class="alert alert-info border-0 mt-3" style="font-size: 0.9rem;">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                Cette action est irréversible
+                                            </div>
+                                        </div>
+                                    `,
+                                    icon: 'warning',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#ef4444',
+                                    cancelButtonColor: '#6b7280',
+                                    confirmButtonText: '<i class="fas fa-check me-2"></i>Oui, je confirme',
+                                    cancelButtonText: '<i class="fas fa-arrow-left me-2"></i>Retour',
+                                    reverseButtons: true,
+                                    customClass: {
+                                        popup: 'rounded-4 shadow-lg',
+                                        confirmButton: 'btn btn-danger px-4 py-2 shadow',
+                                        cancelButton: 'btn btn-secondary px-4 py-2'
+                                    },
+                                    buttonsStyling: false
+                                }).then((confirmResult) => {
+                                    if (confirmResult.isConfirmed) {
+                                        performTaskUpdate(taskId, projectId, nom, duree, priorite, selectedCompetences, true);
+                                    }
+                                });
+                            } else {
+                                performTaskUpdate(taskId, projectId, nom, duree, priorite, selectedCompetences, dureeModifiee);
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error(error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erreur',
+                        text: 'Impossible de récupérer la liste des compétences'
+                    });
+                });
+        })
+        .catch(error => {
+            console.error(error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur',
+                html: '<p>Impossible de récupérer les détails de la tâche</p><small class="text-muted">' + error.message + '</small>',
+                confirmButtonColor: '#ef4444'
+            });
+        });
+}
+// Fonction pour effectuer la mise à jour
+/*function performTaskUpdate(taskId, projectId, nom, duree, priorite, dureeModifiee) {
+    Swal.fire({
+        title: 'Modification en cours...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch(`/projets/taches/${taskId}/modifier`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            nom: nom,
+            duree: duree,
+            priorite: priorite,
+            dureeModifiee: dureeModifiee
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(data => {
+                throw new Error(data.error || data.message || "Erreur lors de la modification");
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        Swal.close();
+        showSnackbar('Tâche modifiée avec succès !', 'success');
+        viewProjectDetails(projectId);
+    })
+    .catch(error => {
+        console.error(error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Erreur',
+            text: error.message
+        });
+    });
+}*/
+function performTaskUpdate(taskId, projectId, nom, duree, priorite, competences, dureeModifiee) {
+    Swal.fire({
+        title: 'Modification en cours...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch(`/projets/taches/${taskId}/modifier`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            nom: nom,
+            duree: duree,
+            priorite: priorite,
+            competences: competences,
+            dureeModifiee: dureeModifiee
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(data => {
+                throw new Error(data.error || data.message || "Erreur lors de la modification");
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        Swal.close();
+        showSnackbar('Tâche modifiée avec succès !', 'success');
+        viewProjectDetails(projectId);
+    })
+    .catch(error => {
+        console.error(error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Erreur',
+            text: error.message
+        });
+    });
+}
+function deleteTask(taskId, projectId) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer cette tâche ? Cette action est irréversible.")) {
+        fetch(`/projets/taches/${taskId}/delete`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.error || "Erreur lors de la suppression");
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            alert("Tâche supprimée avec succès !");
+            // Recharger les détails du projet pour mettre à jour la liste
+            viewProjectDetails(projectId);
+        })
+        .catch(error => {
+            console.error(error);
+            alert("Impossible de supprimer la tâche : " + error.message);
+        });
+    }
+}
+
+function openAssignMembersModal(projectId) {
+    console.log("Assigner des membres au projet:", projectId);
+    // Implémenter votre logique ici
+}
+
+function editProject(projectId) {
+    // Fetch project data and populate edit modal
+    fetch(`/api/projets/${projectId}`)
+        .then(response => response.json())
+        .then(project => {
+            document.getElementById('editProjectId').value = project.id;
+            document.getElementById('editProjectTitle').value = project.titre;
+            document.getElementById('editProjectDescription').value = project.description || '';
+            document.getElementById('editProjectStartDate').value = project.dateDebut;
+            document.getElementById('editProjectDeadline').value = project.deadline;
+            
+            // Close project details modal if open
+            const detailsModal = document.getElementById('projectDetailsModal');
+            if (detailsModal) {
+                const bsModal = bootstrap.Modal.getInstance(detailsModal);
+                if (bsModal) {
+                    bsModal.hide();
+                }
+            }
+            
+            // Open edit modal
+            const editModal = new bootstrap.Modal(document.getElementById('editProjectModal'));
+            editModal.show();
+        })
+        .catch(error => {
+            console.error('Error fetching project:', error);
+            showSnackbar('Erreur lors du chargement du projet', 'error');
+        });
+}
+
+
+
+function deleteProject(projectId) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce projet ? Toutes les tâches associées seront également supprimées.")) {
+        fetch(`/api/projets/${projectId}/delete`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showSnackbar(data.message, 'success');
+                
+                // Close project details modal if open
+                const detailsModal = document.getElementById('projectDetailsModal');
+                if (detailsModal) {
+                    const bsModal = bootstrap.Modal.getInstance(detailsModal);
+                    if (bsModal) {
+                        bsModal.hide();
+                    }
+                }
+                
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showSnackbar(data.error || 'Erreur lors de la suppression', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting project:', error);
+            showSnackbar('Erreur lors de la suppression du projet', 'error');
+        });
+    }
+}
+// Fonction pour calculer les jours restants
+function calculateDaysLeft(deadline) {
+    if (!deadline) return 0;
+    const today = new Date();
+    const deadlineDate = new Date(deadline);
+    const diffTime = deadlineDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+}
+
+// Fonction pour vérifier si le projet est en retard
+function isProjectEnRetard(project) {
+    const daysLeft = calculateDaysLeft(project.deadline);
+    
+    // Si la deadline n'est pas dépassée, pas de retard
+    if (daysLeft >= 0) return false;
+    
+    // Si pas de tâches, considérer en retard
+    if (!project.taches || project.taches.length === 0) return true;
+    
+    // En retard si deadline dépassée ET il reste des tâches non terminées
+    return project.taches.some(t => t.etat !== 'TERMINEE');
+}
+function showSnackbar(message, type = 'success') {
+    // Créer le snackbar s'il n'existe pas
+    let snackbar = document.getElementById('customSnackbar');
+    if (!snackbar) {
+        snackbar = document.createElement('div');
+        snackbar.id = 'customSnackbar';
+        snackbar.className = 'custom-snackbar';
+        document.body.appendChild(snackbar);
+    }
+    
+    // Définir le type (success, error, warning, info)
+    const icons = {
+        success: '<i class="fas fa-check-circle me-2"></i>',
+        error: '<i class="fas fa-times-circle me-2"></i>',
+        warning: '<i class="fas fa-exclamation-triangle me-2"></i>',
+        info: '<i class="fas fa-info-circle me-2"></i>'
+    };
+    
+    snackbar.className = `custom-snackbar snackbar-${type} show`;
+    snackbar.innerHTML = icons[type] + message;
+    
+    // Masquer après 3 secondes
+    setTimeout(() => {
+        snackbar.classList.remove('show');
+    }, 3000);
+}
+
+function deleteTask(taskId, projectId) {
+    Swal.fire({
+        title: 'Supprimer la tâche ?',
+        text: "Cette action est irréversible et libérera la charge du membre assigné.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: '<i class="fas fa-trash me-1"></i> Oui, supprimer',
+        cancelButtonText: '<i class="fas fa-times me-1"></i> Annuler',
+        reverseButtons: true,
+        customClass: {
+            confirmButton: 'btn btn-danger px-4',
+            cancelButton: 'btn btn-secondary px-4'
+        },
+        buttonsStyling: false
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Afficher un loader pendant la suppression
+            Swal.fire({
+                title: 'Suppression en cours...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch(`/projets/taches/${taskId}/delete`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || "Erreur lors de la suppression");
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                Swal.close();
+				showSnackbar(
+				  'La tâche a été supprimée avec succès et la charge du membre affecté a été recalculée.',
+				  'success'
+				);
+                // Recharger les détails du projet
+                viewProjectDetails(projectId);
+            })
+            .catch(error => {
+                console.error(error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erreur !',
+                    text: error.message,
+                    confirmButtonColor: '#ef4444'
+                });
+            });
+        }
+    });
+}
+function affecterManuellement(tacheId) {
+
+    currentTacheId = tacheId;
+
+    
+
+    const modal = new bootstrap.Modal(document.getElementById('affectationManuelleModal'));
+
+    modal.show();
+
+    
+
+    document.getElementById('membresDisponiblesContainer').innerHTML = `
+
+        <div class="text-center py-3">
+
+            <div class="spinner-border text-primary" role="status">
+
+                <span class="visually-hidden">Chargement...</span>
+
+            </div>
+
+            <p class="mt-2 text-muted">Chargement des membres disponibles...</p>
+
+        </div>
+
+    `;
+
+    
+
+    fetch(`/affectations/membres-disponibles/${tacheId}`)
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                return response.json().then(err => {
+
+                    throw new Error(err.message || 'Erreur lors du chargement');
+
+                });
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            if (data.status === 'error') {
+
+                throw new Error(data.message);
+
+            }
+
+            afficherMembresDisponibles(data.tache, data.membres);
+
+        })
+
+        .catch(error => {
+
+            console.error('Erreur:', error);
+
+            document.getElementById('membresDisponiblesContainer').innerHTML = `
+
+                <div class="alert alert-danger">
+
+                    <i class="fas fa-exclamation-circle me-2"></i>
+
+                    ${error.message || 'Erreur lors du chargement des membres'}
+
+                </div>
+
+            `;
+
+        });
+
+}
+
+
+
+function afficherMembresDisponibles(tache, membres) {
+
+    document.getElementById('tacheInfoAffectation').innerHTML = `
+
+        <div class="d-flex align-items-center">
+
+            <i class="fas fa-tasks fa-2x text-white me-3"></i>
+
+            <div>
+
+                <h6 class="mb-1 text-white">${tache.nom}</h6>
+
+                <small class="text-white-50">
+
+                    <i class="fas fa-clock me-1"></i>${tache.duree}h
+
+                    <span class="mx-2">•</span>
+
+                    <i class="fas fa-folder me-1"></i>${tache.projet}
+
+                </small>
+
+            </div>
+
+        </div>
+
+    `;
+
+    
+
+    const container = document.getElementById('membresDisponiblesContainer');
+
+    
+
+    if (!membres || membres.length === 0) {
+
+        container.innerHTML = `
+
+            <div class="text-center py-4">
+
+                <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+
+                <h6>Aucun membre disponible</h6>
+
+                <p class="text-muted small">Aucun membre ne possède les compétences requises ou tous sont à pleine capacité.</p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    
+
+    let html = `<h6 class="mb-3">Membres disponibles (${membres.length})</h6><div class="list-group">`;
+
+    
+
+    membres.forEach(membre => {
+
+        const tauxOccupation = (membre.chargeActuelle / membre.disponibilite) * 100;
+
+        const occupationClass = tauxOccupation > 80 ? 'danger' : tauxOccupation > 60 ? 'warning' : 'success';
+
+        
+
+        html += `
+
+            <a href="#" class="list-group-item list-group-item-action" 
+
+               onclick="confirmerAffectation(${membre.id}, '${membre.nom}'); return false;">
+
+                <div class="d-flex align-items-start">
+
+                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(membre.nom)}&background=6366f1&color=fff" 
+
+                         alt="${membre.nom}" class="rounded-circle me-3" style="width: 48px; height: 48px;">
+
+                    
+
+                    <div class="flex-grow-1">
+
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+
+                            <div>
+
+                                <h6 class="mb-0">${membre.nom} ${membre.prenom || ''}</h6>
+
+                                <small class="text-muted">Membre</small>
+
+                            </div>
+
+                            <span class="badge bg-${occupationClass}">
+
+                                ${tauxOccupation.toFixed(0)}% occupé
+
+                            </span>
+
+                        </div>
+
+                        
+
+                        <div class="mb-2">
+
+                            <div class="progress" style="height: 6px;">
+
+                                <div class="progress-bar bg-${occupationClass}" style="width: ${tauxOccupation}%"></div>
+
+                            </div>
+
+                            <small class="text-muted">${membre.chargeActuelle}h / ${membre.disponibilite}h</small>
+
+                        </div>
+
+                        
+
+                        ${membre.competences && membre.competences.length > 0 ? `
+
+                            <div>
+
+                                ${membre.competences.map(comp => 
+
+                                    `<span class="badge bg-light text-dark me-1">
+
+                                        <i class="fas fa-check-circle text-success me-1"></i>${comp}
+
+                                    </span>`
+
+                                ).join('')}
+
+                            </div>
+
+                        ` : ''}
+
+                    </div>
+
+                    
+
+                    <div class="ms-3"><i class="fas fa-chevron-right text-muted"></i></div>
+
+                </div>
+
+            </a>
+
+        `;
+
+    });
+
+    
+
+    html += '</div>';
+
+    container.innerHTML = html;
+
+}
+
+
+
+function confirmerAffectation(membreId, membreNom) {
+
+
+
+    Swal.fire({
+
+        title: 'Confirmer l\'affectation',
+
+        html: `Voulez-vous affecter cette tâche à <strong>${membreNom}</strong> ?`,
+
+        icon: 'question',
+
+        showCancelButton: true,
+
+        confirmButtonColor: '#0d6efd',
+
+        cancelButtonColor: '#6c757d',
+
+        confirmButtonText: '<i class="fas fa-check me-2"></i>Confirmer',
+
+        cancelButtonText: '<i class="fas fa-times me-2"></i>Annuler',
+
+        reverseButtons: true,
+
+        customClass: {
+
+           confirmButton: 'btn btn-primary me-3',
+
+        cancelButton: 'btn btn-secondary',
+
+        actions: 'swal-actions-spacing'
+
+        },
+
+        buttonsStyling: false
+
+    }).then((result) => {
+
+        if (!result.isConfirmed) return;
+
+
+
+        // Le reste en innerHTML comme avant
+
+        const container = document.getElementById('membresDisponiblesContainer');
+
+        container.innerHTML = `
+
+            <div class="text-center py-4">
+
+                <div class="spinner-border text-primary" role="status"></div>
+
+                <p class="mt-2 text-muted">Affectation en cours...</p>
+
+            </div>
+
+        `;
+
+
+
+        const formData = new URLSearchParams();
+
+        formData.append('membreId', membreId);
+
+        formData.append('tacheId', currentTacheId);
+
+
+
+        fetch('/affectations/affecter', {
+
+            method: 'POST',
+
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+
+            body: formData
+
+        })
+
+        .then(response => {
+
+            const statusOk = response.ok;
+
+            return response.json().then(data => {
+
+                if (!statusOk || data.status === 'error') {
+
+                    throw new Error(data.message || 'Erreur lors de l\'affectation');
+
+                }
+
+                return data;
+
+            });
+
+        })
+
+        .then(data => {
+
+            container.innerHTML = `
+
+                <div class="alert alert-success">
+
+                    <i class="fas fa-check-circle me-2"></i>${data.message}
+
+                </div>
+
+            `;
+
+
+
+            setTimeout(() => {
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('affectationManuelleModal'));
+
+                modal.hide();
+
+
+
+                if (typeof currentProjectId !== 'undefined' && currentProjectId) {
+
+                    viewProjectDetails(currentProjectId);
+
+                } else {
+
+                    location.reload();
+
+                }
+
+            }, 1500);
+
+        })
+
+        .catch(error => {
+
+            console.error('Erreur affectation:', error);
+
+            container.innerHTML = `
+
+                <div class="alert alert-danger">
+
+                    <i class="fas fa-exclamation-circle me-2"></i>
+
+                    ${error.message || 'Erreur lors de l\'affectation'}
+
+                </div>
+
+                <button class="btn btn-secondary mt-2" onclick="affecterManuellement(${currentTacheId})">
+
+                    <i class="fas fa-redo me-2"></i>Réessayer
+
+                </button>
+
+            `;
+
+        });
+
+    });
+
+}
+    </script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>

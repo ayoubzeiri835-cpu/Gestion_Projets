@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTask | Membres</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Styles CSS intégrés - EXACTEMENT LES MÊMES */
+        :root {
+            --primary: #4361ee;
+            --primary-light: #eef2ff;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f5f7fb;
+            color: #334155;
+            padding-top: 70px;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            height: 70px;
+        }
+
+        .logo-icon-small {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #3a56d4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon-small i {
+            color: white;
+            font-size: 18px;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 8px 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - 70px);
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li a:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .sidebar-menu li.active a {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar-menu li a i {
+            width: 24px;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .sidebar-menu li a .badge {
+            margin-left: auto;
+        }
+
+        .sidebar-divider {
+            padding: 20px 20px 10px;
+            color: var(--secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 12px;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            margin-top: auto;
+        }
+
+        .user-avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .user-avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s;
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        .page-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: var(--secondary);
+            margin-bottom: 0;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .stats-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            color: var(--secondary);
+            margin-bottom: 0;
+        }
+
+        /* Member Cards */
+        .member-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+            height: 100%;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        .member-header {
+            padding: 25px 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .member-status.available {
+            background-color: var(--success);
+        }
+
+        .member-status.busy {
+            background-color: var(--danger);
+        }
+
+        .member-body {
+            padding: 0 25px 25px;
+        }
+
+        .member-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .member-role {
+            color: var(--secondary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .member-info {
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .info-item i {
+            width: 24px;
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .info-item span {
+            font-size: 14px;
+            color: var(--secondary);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .workload-bar {
+            background-color: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .workload-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .workload-fill.low { background-color: var(--success); width: 25%; }
+        .workload-fill.medium { background-color: var(--warning); width: 50%; }
+        .workload-fill.high { background-color: var(--danger); width: 75%; }
+        .workload-fill.full { background-color: var(--danger); width: 100%; }
+
+        .member-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .member-actions .btn {
+            flex: 1;
+        }
+
+        /* Floating Button */
+        .btn-floating {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        /* Modals */
+        .skills-selector .skill-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s;
+        }
+
+        .skills-selector .skill-tag:hover {
+            background-color: var(--primary-light);
+        }
+
+        .skills-selector .form-check-input:checked + .skill-tag {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .skills-selector .form-check-input {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .search-container {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .stats-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .page-header .row {
+                flex-direction: column;
+            }
+            
+            .page-header .col-auto {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation - MÊME DESIGN -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-light me-3" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <div class="logo-icon-small me-2">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <span class="fw-bold">Pro<span class="text-primary">Task</span></span>
+            </a>
+            
+           
+            
+            <div class="d-flex align-items-center ms-auto">
+            
+                
+            
+                
+                <!-- User Profile -->
+                <div class="dropdown">
+                    <button class="btn btn-light d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+						<div class="user-avatar me-2">
+						    <img th:src="${userAvatar}">
+						</div>
+						<div class="d-none d-md-block text-start">
+												    <div class="fw-bold" th:text="${userNom}"></div>
+												    <div class="small text-muted" th:text="${userRole == 1 ? 'Membre' : 'Chef de projet'}"></div>
+												</div>
+                    </button>
+					<ul class="dropdown-menu dropdown-menu-end">
+					                   
+					                        <li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+					                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar - AVEC DONNÉES DYNAMIQUES AJOUTÉES -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">Navigation</h5>
+            <button class="btn btn-close btn-sm" id="sidebarClose"></button>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="projets">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Projets</span>
+                </a>
+            </li>
+            <li>
+                <a href="timeline">
+                    <i class="fas fa-stream"></i>
+                    <span>Timeline</span>
+                </a>
+            </li>
+            <li>
+                <a href="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            </li>
+            <li class="active">
+                <a href="membre" th:href="@{/membres}">
+                    <i class="fas fa-users"></i>
+                    <span>Membres</span>
+                    <!-- AJOUT: Statistique dynamique du nombre de membres -->
+                    <span class="badge bg-primary rounded-pill ms-auto" th:text="${nombreMembres}">6</span>
+                </a>
+            </li>
+            
+            
+       
+        </ul>
+        
+      <div class="sidebar-footer">
+            <div class="d-flex align-items-center">
+               <div class="user-avatar-sm me-3">
+    <img th:src="${userAvatar}">
+</div>
+<div>
+    <h6 th:text="${userNom}">Jean Dupont</h6>
+    <small class="text-muted" th:text="${userRole == 1 ? 'Membre' : 'Chef de projet'}"></small>
+</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="container-fluid py-4">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h1 class="page-title">Membres d'équipe</h1>
+                        <p class="page-subtitle">Gérez votre équipe et leurs compétences</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            
+							<a th:href="@{/membre/create}" class="btn btn-primary">
+							        <i class="fas fa-user-plus me-2"></i>Nouveau membre
+							    </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="container-fluid py-4">
+            <!-- Stats Overview - AVEC DONNÉES DYNAMIQUES -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-4">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stats-content">
+                            <!-- AJOUT: Nombre total de membres dynamique -->
+                            <h3 class="stats-value" id="totalMembers" th:text="${nombreMembres}">6</h3>
+                            <p class="stats-label">Total membres</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-success">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stats-content">
+                            <!-- AJOUT: Nombre de membres actifs dynamique -->
+                            <h3 class="stats-value" id="activeMembers" th:text="${nombreMembresActifs}">4</h3>
+                            <p class="stats-label">Actifs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-warning">
+                         <i class="fas fa-user-slash"></i>
+                        </div>
+						<div class="stats-content">
+						    <h3 class="stats-value"
+						        id="avgWorkloadCard"
+						        th:text="${nombreMembres - nombreMembresActifs}">
+						        0
+						    </h3>
+						    <p class="stats-label">Désactivés</p>
+						</div>
+
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="stats-card">
+                        <div class="stats-icon bg-info">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="stats-content">
+                            <!-- AJOUT: Nombre de compétences dynamique -->
+                            <h3 class="stats-value" id="totalSkills" th:text="${nombreCompetence}">24</h3>
+                            <p class="stats-label">Compétences</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Members Grid - AVEC DONNÉES DYNAMIQUES -->
+            <div class="row" id="membersGrid">
+                <!-- AJOUT: Boucle Thymeleaf pour afficher les membres -->
+                <div class="col-lg-4 col-md-6 mb-4" th:each="membre : ${membres}">
+                    <div class="member-card">
+                        <div class="member-header">
+                            <div class="member-avatar">
+                                <!-- AJOUT: Avatar dynamique -->
+                                <img th:src="'https://ui-avatars.com/api/?name=' + ${membre.prenom} + '+' + ${membre.nom} + '&background=' + (${membre.etat} ? '10b981' : 'ef4444') + '&color=fff'" 
+                                     th:alt="${membre.prenom} + ' ' + ${membre.nom}">
+                            </div>
+                            <!-- AJOUT: Statut dynamique -->
+                            <div class="member-status" th:classappend="${membre.etat} ? 'available' : 'busy'"></div>
+                        </div>
+                        <div class="member-body">
+                            <!-- AJOUT: Nom dynamique -->
+                            <h3 class="member-name" th:text="${membre.prenom} + ' ' + ${membre.nom}">Nom Prénom</h3>
+                            <!-- AJOUT: Rôle dynamique (vous devrez adapter selon votre modèle) -->
+                            <p class="member-role" th:text="${membre.role == 1 ? 'Membre' : (membre.role == 0 ? 'Chef de projet' : 'Administrateur')}">Rôle</p>
+                            
+                            <div class="member-info">
+                                <div class="info-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <!-- AJOUT: Email dynamique -->
+                                    <span th:text="${membre.email}">email@example.com</span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-chart-line"></i>
+                                    <!-- AJOUT: Vous pouvez ajouter d'autres informations dynamiques ici -->
+                                    <span>Disponibilité: <span th:text="${membre.disponibilite}+' ' +heure"></span></span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span>
+                                        Charge actuelle:<span th:text="${membre.chargeActuelle}+' '+heure "></span>
+                                        <div class="workload-bar">
+                                           
+                                        </div>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- AJOUT: Compétences dynamiques (si disponibles dans votre modèle) -->
+                            <div class="mb-3" th:if="${membre.competences != null and !membre.competences.isEmpty()}">
+                                <small class="text-muted d-block mb-2">Compétences:</small>
+                                <div class="skills-list">
+                                    <span class="skill-tag" th:each="competence : ${membre.competences}" 
+                                          th:text="${competence.nom}">Compétence</span>
+                                </div>
+                            </div>
+                            
+                            <div class="member-actions">
+							  <!--  <button class="btn btn-outline-primary btn-sm" th:onclick="'viewMemberDetails(\'' + ${membre.id} + '\')'">
+							        <i class="fas fa-eye me-1"></i>Voir
+							    </button>-->
+							    <!-- Lien vers la page de modification -->
+							    <a th:href="@{/membre/modifier/{id}(id=${membre.id})}" class="btn btn-outline-secondary btn-sm">
+							        <i class="fas fa-edit me-1"></i>Modifier
+							    </a>
+								<button type="button"
+								        class="btn"
+								        th:classappend="${membre.etat} ? 'btn-outline-danger' : 'btn-outline-success'"
+								        data-bs-toggle="modal"
+								        data-bs-target="#confirmToggleModal">
+
+								    <span th:text="${membre.etat} ? 'Désactiver' : 'Activer'"></span>
+								</button>
+
+								
+
+							</div>
+                        </div>
+                    </div>
+					<div class="modal fade" id="confirmToggleModal" tabindex="-1">
+														    <div class="modal-dialog modal-dialog-centered">
+														        <div class="modal-content">
+
+														            <div class="modal-header">
+														                <h5 class="modal-title"
+														                    th:text="${membre.etat} ? 'Confirmation de désactivation' : 'Confirmation d’activation'">
+														                </h5>
+														                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+														            </div>
+
+														            <div class="modal-body">
+														                <p th:text="${membre.etat} ?
+														                    'Voulez-vous vraiment désactiver ce compte ?' :
+														                    'Voulez-vous vraiment activer ce compte ?'">
+														                </p>
+														            </div>
+
+														            <div class="modal-footer">
+														                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+														                    Annuler
+														                </button>
+
+														                <form th:action="@{/membre/toggle/{id}(id=${membre.id})}" method="post">
+														                    <button type="submit"
+														                            class="btn"
+														                            th:classappend="${membre.etat} ? 'btn-danger' : 'btn-success'">
+														                        Confirmer
+														                    </button>
+														                </form>
+														            </div>
+
+														        </div>
+														    </div>
+														</div>
+                </div>
+            </div>
+
+        
+        </div>
+    </div>
+
+
+
+    <!-- MODALS -->
+	
+    <!-- Member Details Modal -->
+    <div class="modal fade" id="memberDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="memberDetailsTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="memberDetailsContent">
+                    <!-- Le contenu sera chargé dynamiquement via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // JavaScript pour la gestion des membres - MODIFIÉ POUR SUPPORTER THYMELEAF
+        document.addEventListener('DOMContentLoaded', function() {
+            // Gestion de la sidebar - MÊME CODE
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebarClose = document.getElementById('sidebarClose');
+
+            sidebarToggle.addEventListener('click', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('expanded');
+                } else {
+                    sidebar.classList.toggle('show');
+                }
+            });
+
+            sidebarClose.addEventListener('click', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.add('collapsed');
+                    mainContent.classList.add('expanded');
+                } else {
+                    sidebar.classList.remove('show');
+                }
+            });
+
+            // Gestion de la recherche - MÊME CODE
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                filterMembers(searchTerm);
+            });
+
+            // Gestion des filtres - MÊME CODE
+            const filterLinks = document.querySelectorAll('#filterMenu .dropdown-item[data-filter]');
+            filterLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const filter = this.getAttribute('data-filter');
+                    applyFilter(filter);
+                    
+                    // Mettre à jour le texte du bouton filtre
+                    const filterBtn = this.closest('.dropdown').querySelector('.dropdown-toggle');
+                    const icon = filterBtn.querySelector('i');
+                    filterBtn.innerHTML = `${icon.outerHTML}${this.textContent}`;
+                });
+            });
+
+            // Filtrer les membres - MODIFIÉ POUR THYMELEAF
+            function filterMembers(searchTerm) {
+                const memberCards = document.querySelectorAll('.member-card');
+                memberCards.forEach(card => {
+                    const memberName = card.querySelector('.member-name').textContent.toLowerCase();
+                    const memberRole = card.querySelector('.member-role').textContent.toLowerCase();
+                    const memberEmail = card.querySelector('.info-item span').textContent.toLowerCase();
+                    
+                    if (memberName.includes(searchTerm) || 
+                        memberRole.includes(searchTerm) || 
+                        memberEmail.includes(searchTerm)) {
+                        card.closest('.col-lg-4').style.display = 'block';
+                    } else {
+                        card.closest('.col-lg-4').style.display = 'none';
+                    }
+                });
+            }
+
+            // Appliquer un filtre - MODIFIÉ POUR THYMELEAF
+            function applyFilter(filter) {
+                const memberCards = document.querySelectorAll('.member-card');
+                
+                memberCards.forEach(card => {
+                    const statusElement = card.querySelector('.member-status');
+                    const roleElement = card.querySelector('.member-role');
+                    const status = statusElement.classList.contains('available') ? 'available' : 'busy';
+                    const role = roleElement.textContent.toLowerCase().includes('chef') ? 'chef' : 'membre';
+                    
+                    let show = false;
+                    
+                    switch(filter) {
+                        case 'all':
+                            show = true;
+                            break;
+                        case 'available':
+                            show = status === 'available';
+                            break;
+                        case 'busy':
+                            show = status === 'busy';
+                            break;
+                        case 'chef':
+                            show = role === 'chef';
+                            break;
+                        case 'membre':
+                            show = role === 'membre';
+                            break;
+                    }
+                    
+                    card.closest('.col-lg-4').style.display = show ? 'block' : 'none';
+                });
+            }
+
+            // AJOUT: Gestion du formulaire d'ajout avec Thymeleaf
+            const addMemberForm = document.getElementById('addMemberForm');
+            if (addMemberForm) {
+                addMemberForm.addEventListener('submit', function(e) {
+                    // La soumission sera gérée par Spring Boot via Thymeleaf
+                    // Vous pouvez ajouter une validation ici si nécessaire
+                });
+            }
+
+            // Fonctions globales pour les boutons d'action
+            window.viewMemberDetails = function(memberId) {
+                // Récupérer les données du membre depuis le DOM ou faire une requête AJAX
+                const card = document.querySelector(`[th\\:onclick*="${memberId}"]`).closest('.member-card');
+                const name = card.querySelector('.member-name').textContent;
+                const role = card.querySelector('.member-role').textContent;
+                const email = card.querySelector('.info-item span').textContent;
+                const status = card.querySelector('.member-status').classList.contains('available') ? 'Disponible' : 'Occupé';
+                
+                document.getElementById('memberDetailsTitle').textContent = name;
+                document.getElementById('memberDetailsContent').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-4">
+                            <img src="${card.querySelector('.member-avatar img').src}" 
+                                 class="rounded-circle mb-3" 
+                                 alt="${name}"
+                                 width="150" height="150">
+                            <h4>${name}</h4>
+                            <span class="badge ${status === 'Disponible' ? 'bg-success' : 'bg-danger'}">
+                                ${status}
+                            </span>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <h6>Informations</h6>
+                                <p><i class="fas fa-envelope me-2"></i>${email}</p>
+                                <p><i class="fas fa-briefcase me-2"></i>${role}</p>
+                            </div>
+                            <!-- Vous pouvez ajouter plus d'informations ici -->
+                        </div>
+                    </div>
+                `;
+                
+                const modal = new bootstrap.Modal(document.getElementById('memberDetailsModal'));
+                modal.show();
+            };
+
+            window.editMember = function(memberId) {
+                // Ici, vous pourriez faire une requête AJAX pour récupérer les données du membre
+                // ou pré-remplir le formulaire avec les données du DOM
+                const card = document.querySelector(`[th\\:onclick*="${memberId}"]`).closest('.member-card');
+                
+                document.getElementById('editMemberId').value = memberId;
+                
+                // Pré-remplir le formulaire d'édition
+                // Vous devrez adapter ce code selon votre structure de données
+                
+                const modal = new bootstrap.Modal(document.getElementById('editMemberModal'));
+                modal.show();
+            };
+
+            window.deleteMember = function(memberId) {
+                if (confirm('Êtes-vous sûr de vouloir supprimer ce membre ?')) {
+                    // AJAX call pour supprimer le membre
+                    fetch('/membres/supprimer/' + memberId, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').getAttribute('content')
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            // Recharger la page pour voir les changements
+                            window.location.reload();
+                        } else {
+                            alert('Erreur lors de la suppression du membre');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Erreur lors de la suppression du membre');
+                    });
+                }
+            };
+
+            // Mettre à jour les statistiques dans la sidebar
+            function updateSidebarStats() {
+                // Ces valeurs sont maintenant dynamiques via Thymeleaf
+                // Vous pouvez les mettre à jour via JavaScript si nécessaire
+            }
+
+            // Mettre à jour la distribution des compétences
+            function updateSkillsDistribution() {
+                // Vous pouvez implémenter cette fonction si vous avez les données de compétences
+            }
+
+            // Mettre à jour les top membres
+            function updateTopMembers() {
+                // Vous pouvez implémenter cette fonction si vous avez les données
+            }
+
+            // Initialiser la page
+            updateSidebarStats();
+            updateSkillsDistribution();
+            updateTopMembers();
+
+            // Fermer la sidebar au clic sur un lien mobile
+            if (window.innerWidth < 992) {
+                document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        sidebar.classList.remove('show');
+                    });
+                });
+            }
+
+            // Redimensionnement de la fenêtre
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
